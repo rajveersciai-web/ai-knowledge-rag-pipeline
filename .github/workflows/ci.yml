@@ -24,4 +24,4 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run automated pytest suite
-        run: pytest -v
+        run: python -m pytest -v
