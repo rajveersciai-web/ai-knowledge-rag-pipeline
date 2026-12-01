@@ -1,3 +1,4 @@
+from fastapi.responses import FileResponse
 from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
@@ -43,6 +44,9 @@ def get_db_tables() -> List[str]:
         return [row[0] for row in cursor.fetchall()]
 
 
+@app.get("/", include_in_schema=False)
+def serve_homepage():
+    return FileResponse("static/index.html")
 @app.get("/health")
 def health_check():
     tables = get_db_tables()
