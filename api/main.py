@@ -46,7 +46,7 @@ def get_db_tables() -> List[str]:
 
 @app.get("/", include_in_schema=False)
 def serve_homepage():
-    return FileResponse("static/index.html")
+    return FileResponse("index.html")
 @app.get("/health")
 def health_check():
     tables = get_db_tables()
