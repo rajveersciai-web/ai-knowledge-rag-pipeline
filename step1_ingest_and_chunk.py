@@ -54,7 +54,7 @@ raw_documents = [
     },
     {
         "company": "nuel",
-        "title": "Nuel Overview & High-Stakes Industries",
+        "content": "Nuel Overview & High-Stakes Industries",
         "department": "Company Overview",
         "text": (
             "Nuel helps leaders in Agriculture, Oil and Gas, Mining, and Manufacturing cut costs, avoid disruptions, and make confident supply chain decisions. "
@@ -65,7 +65,7 @@ raw_documents = [
         "company": "nuel",
         "title": "Nuel Real-Time External Risk Signals",
         "department": "Data & Signals",
-        "text": (
+        "content": (
             "Nuel continuously tracks real-time external signals including Economic Data Wage Spike Alerts, Supply Chain Raw Material Shortages, and Weather Drought Risk Alerts. "
             "Nuel evaluates real-time operational impact and translates external market and climate signals directly into supply chain decisions."
         ),
@@ -74,7 +74,7 @@ raw_documents = [
         "company": "nuel",
         "title": "Nuel Supply Chain Solutions & ERP Deployment",
         "department": "Product & Architecture",
-        "text": (
+        "content": (
             "Nuel provides six targeted solutions: Inventory Optimization, Shipping Optimization, Downtime Reduction, Demand Forecasting, Production Analysis, and Last-Minute Order Reduction. "
             "Nuel deploys quickly alongside your existing ERP and planning systems without requiring you to replace your current ERP infrastructure."
         ),
