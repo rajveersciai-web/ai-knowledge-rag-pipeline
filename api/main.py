@@ -99,7 +99,7 @@ def synthesize_grounded_answer(query: str, chunks: list[dict]) -> str:
         "Do not add outside facts.\n\n"
         f"Context:\n{context_text}\n\nQuestion: {query}"
     )
-    base_url = "https://generativelanguage." + "googleapis.com"
+   base_url = "https://generativelanguage." + "googleapis.com"
    url = f"{base_url}/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
     try:
         resp = httpx.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=12.0)
