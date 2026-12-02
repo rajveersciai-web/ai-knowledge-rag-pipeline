@@ -20,6 +20,7 @@ app = FastAPI(
 class QueryRequest(BaseModel):
     query: str = Field(..., min_length=2, max_length=500, description="User query to retrieve grounded chunks for")
     top_k: int = Field(default=3, ge=1, le=10, description="Maximum number of chunks to return")
+    company: str = Field(default="default", description="Tenant company slug")
 
 
 class ChunkResult(BaseModel):
@@ -128,10 +129,10 @@ def retrieve_grounded_context(payload: QueryRequest):
                 text_col = next((c for c in cols if c in ("content", "text", "chunk", "chunk_text")), cols[-1])
                 src_col = next((c for c in cols if c in ("source", "doc_name", "title")), None)
 
-                rows = conn.execute(
-                    f"SELECT rowid AS id, * FROM {target_table} WHERE {text_col} LIKE ? LIMIT ?;",
-                    (f"%{clean_query.split()[0]}%", payload.top_k),
-                ).fetchall()
+                 tenant = payload.company.strip().lower() or "default"
+                 where_clause = f"company = ? AND {text_col} LIKE ?" if "company" in cols else f"{text_col} LIKE ?"
+                 params = (tenant, f"%{clean_query.split()[0]}%", payload.top_k) if "company" in cols else (f"%{clean_query.split()[0]}%", payload.top_k)
+                 rows = conn.execute(f"SELECT rowid AS id, * FROM {target_table} WHERE {where_clause} LIMIT ?;", params).fetchall()
 
                 for idx, row in enumerate(rows):
                     results.append(
