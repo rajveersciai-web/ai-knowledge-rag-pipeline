@@ -98,6 +98,7 @@
         resultArea.innerHTML = `
           <div class="card">
             <div>Status: <span class="${isGrounded ? 'status-pass' : 'status-abstain'}">${data.status}</span> &nbsp;•&nbsp; Matched Rows: ${data.retrieved_count}</div>
+           ${data.synthesized_answer ? `<div class="chunk" style="border-left-color:#10b981; background:#064e3b33;"><strong>✨ Grounded AI Answer:</strong><p style="margin:6px 0 0 0; color:#ecfdf5;">${data.synthesized_answer}</p></div>` : ""}
             ${chunksHtml}
             <h4 style="margin:16px 0 8px 0; color:#94a3b8;">Auditable JSON Execution Trace</h4>
             <pre>${JSON.stringify(data, null, 2)}</pre>
