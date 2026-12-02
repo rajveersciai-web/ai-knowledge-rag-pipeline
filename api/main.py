@@ -2,6 +2,8 @@ from fastapi.responses import FileResponse
 from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
+import os
+import httpx
 from typing import List
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -34,7 +36,7 @@ class QueryResponse(BaseModel):
     retrieved_count: int
     results: List[ChunkResult]
     audit_trace: dict
-
+    synthesized_answer: str | None = None
 
 def get_db_tables() -> List[str]:
     if not DB_PATH.exists():
@@ -86,7 +88,26 @@ def run_quality_gate():
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
     }
 
-
+def synthesize_grounded_answer(query: str, chunks: list[dict]) -> str:
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        return "LLM synthesis disabled (missing GEMINI_API_KEY)."
+    context_text = "\n\n".join([f"[Source: {c['source']}] {c['content']}" for c in chunks])
+    prompt = (
+        "You are a strict zero-hallucination enterprise assistant. "
+        "Answer the user's question in 2 concise, clear sentences using ONLY the provided context. "
+        "Do not add outside facts.\n\n"
+        f"Context:\n{context_text}\n\nQuestion: {query}"
+    )
+   base_url = "https://googleapis.com"
+    url = f"{base_url}/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    try:
+        resp = httpx.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=12.0)
+        data = resp.json()
+        return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+    except Exception as e:
+        return f"Grounded chunks retrieved (LLM fallback: {str(e)})"
+        
 @app.post("/v1/retrieve", response_model=QueryResponse)
 def retrieve_grounded_context(payload: QueryRequest):
     clean_query = payload.query.strip()
@@ -126,6 +147,7 @@ def retrieve_grounded_context(payload: QueryRequest):
         quality_gate_passed=gate_passed,
         retrieved_count=len(results),
         results=results,
+        synthesized_answer=synthesize_grounded_answer(clean_query, [r.model_dump() for r in results]) if gate_passed else None,
         audit_trace={
             "policy": "zero_hallucination_abstain_on_empty",
             "top_k_requested": payload.top_k,
