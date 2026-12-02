@@ -54,9 +54,9 @@ raw_documents = [
     },
     {
         "company": "nuel",
-        "content": "Nuel Overview & High-Stakes Industries",
+        "title": "Nuel Overview & High-Stakes Industries",
         "department": "Company Overview",
-        "text": (
+        "content": (
             "Nuel helps leaders in Agriculture, Oil and Gas, Mining, and Manufacturing cut costs, avoid disruptions, and make confident supply chain decisions. "
             "Nuel turns complex operational data into timely actionable decisions so companies act faster, reduce risk, and operate lean instead of relying on static spreadsheets."
         ),
