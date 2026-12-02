@@ -89,7 +89,7 @@ def run_quality_gate():
     }
 
 def synthesize_grounded_answer(query: str, chunks: list[dict]) -> str:
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         return "LLM synthesis disabled (missing GEMINI_API_KEY)."
     context_text = "\n\n".join([f"[Source: {c['source']}] {c['content']}" for c in chunks])
@@ -100,11 +100,13 @@ def synthesize_grounded_answer(query: str, chunks: list[dict]) -> str:
         f"Context:\n{context_text}\n\nQuestion: {query}"
     )
     base_url = "https://generativelanguage." + "googleapis.com"
-    url = f"{base_url}/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+   url = f"{base_url}/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
     try:
         resp = httpx.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=12.0)
         data = resp.json()
-        return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        if "candidates" in data:
+            return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        return f"Gemini API notice: {data.get('error', {}).get('message', str(data))}"
     except Exception as e:
         return f"Grounded chunks retrieved (LLM fallback: {str(e)})"
         
