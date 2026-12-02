@@ -100,15 +100,16 @@ def synthesize_grounded_answer(query: str, chunks: list[dict]) -> str:
         f"Context:\n{context_text}\n\nQuestion: {query}"
     )
     base_url = "https://generativelanguage." + "googleapis.com"
-    url = f"{base_url}/v1beta/models/gemini-3.8-flash:generateContent?key={api_key}"
-    try:
-        resp = httpx.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=12.0)
-        data = resp.json()
-        if "candidates" in data:
-            return data["candidates"][0]["content"]["parts"][0]["text"].strip()
-        return f"Gemini API notice: {data.get('error', {}).get('message', str(data))}"
-    except Exception as e:
-        return f"Grounded chunks retrieved (LLM fallback: {str(e)})"
+    for model_name in ["gemini-3.8-flash", "gemini-2.5-flash-lite", "gemini-2.5-flash"]:
+        url = f"{base_url}/v1beta/models/{model_name}:generateContent?key={api_key}"
+        try:
+            resp = httpx.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=12.0)
+            data = resp.json()
+            if "candidates" in data:
+                return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        except Exception:
+            continue
+    return "Grounded chunks retrieved (all LLM endpoints temporarily busy)."
         
 @app.post("/v1/retrieve", response_model=QueryResponse)
 def retrieve_grounded_context(payload: QueryRequest):
