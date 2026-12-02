@@ -9,6 +9,7 @@ cursor = conn.cursor()
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS document_chunks (
     chunk_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    company TEXT NOT NULL DEFAULT 'default',
     doc_title TEXT NOT NULL,
     department TEXT NOT NULL,
     chunk_index INTEGER NOT NULL,
@@ -24,6 +25,7 @@ cursor.execute("DELETE FROM document_chunks")
 # Realistic raw SaaS company knowledge documents (Policies, Billing, Security, Onboarding)
 raw_documents = [
     {
+        "company": "default",
         "title": "Enterprise Refund & Cancellation Policy",
         "department": "Billing",
         "content": (
@@ -61,9 +63,9 @@ for doc in raw_documents:
     for idx, sentence in enumerate(sentences, start=1):
         words = len(sentence.split())
         cursor.execute("""
-        INSERT INTO document_chunks (doc_title, department, chunk_index, chunk_text, word_count, ingested_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-        """, (doc["title"], doc["department"], idx, sentence, words, ingested_time))
+            INSERT INTO document_chunks (company, doc_title, department, chunk_index, chunk_text, word_count, ingested_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (doc.get("company", "default"), doc["title"], doc["department"], idx, sentence, words, ingested_time))
         total_chunks += 1
 
 conn.commit()
