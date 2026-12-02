@@ -51,7 +51,34 @@ raw_documents = [
             "When an external webhook fails with HTTP 429 or 503, the ingestion pipeline automatically retries with exponential backoff up to 3 times. "
             "All failed payloads are logged to the dead-letter audit table for engineering inspection."
         )
-    }
+    },
+    {
+        "company": "nuel",
+        "title": "Nuel Overview & High-Stakes Industries",
+        "department": "Company Overview",
+        "text": (
+            "Nuel helps leaders in Agriculture, Oil and Gas, Mining, and Manufacturing cut costs, avoid disruptions, and make confident supply chain decisions. "
+            "Nuel turns complex operational data into timely actionable decisions so companies act faster, reduce risk, and operate lean instead of relying on static spreadsheets."
+        ),
+    },
+    {
+        "company": "nuel",
+        "title": "Nuel Real-Time External Risk Signals",
+        "department": "Data & Signals",
+        "text": (
+            "Nuel continuously tracks real-time external signals including Economic Data Wage Spike Alerts, Supply Chain Raw Material Shortages, and Weather Drought Risk Alerts. "
+            "Nuel evaluates real-time operational impact and translates external market and climate signals directly into supply chain decisions."
+        ),
+    },
+    {
+        "company": "nuel",
+        "title": "Nuel Supply Chain Solutions & ERP Deployment",
+        "department": "Product & Architecture",
+        "text": (
+            "Nuel provides six targeted solutions: Inventory Optimization, Shipping Optimization, Downtime Reduction, Demand Forecasting, Production Analysis, and Last-Minute Order Reduction. "
+            "Nuel deploys quickly alongside your existing ERP and planning systems without requiring you to replace your current ERP infrastructure."
+        ),
+    },
 ]
 
 ingested_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
