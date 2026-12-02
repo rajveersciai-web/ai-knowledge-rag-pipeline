@@ -78,7 +78,7 @@
         const res = await fetch("/v1/retrieve", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: query, top_k: 3 })
+          body: JSON.stringify({ query: query, top_k: 3, company: (company || "default").toLowerCase() })
         });
         const data = await res.json();
         const isGrounded = data.status === "GROUNDED";
