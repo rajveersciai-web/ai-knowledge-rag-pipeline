@@ -100,7 +100,7 @@ def synthesize_grounded_answer(query: str, chunks: list[dict]) -> str:
         f"Context:\n{context_text}\n\nQuestion: {query}"
     )
     base_url = "https://generativelanguage." + "googleapis.com"
-    for model_name in ["gemini-3.8-flash", "gemini-2.5-flash-lite", "gemini-2.5-flash"]:
+    for model_name in ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash"]:
         url = f"{base_url}/v1beta/models/{model_name}:generateContent?key={api_key}"
         try:
             resp = httpx.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=12.0)
