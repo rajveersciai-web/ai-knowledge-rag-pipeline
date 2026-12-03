@@ -191,7 +191,7 @@
         });
         const data = await res.json();
 
-        const isSuccess = data.status === "SUCCESS_GROUNDED";
+        const isSuccess = data.status === "GROUNDED";
         const plan = data.agent_plan || {};
 
         let citationsHtml = "";
