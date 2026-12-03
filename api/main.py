@@ -63,11 +63,13 @@ def execute_sqlite_tool(
         sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} LIMIT ?;"
         return conn.execute(sql, (top_k,)).fetchall()
 
-    like_clauses = " OR ".join([f"LOWER({text_col}) LIKE ?" for _ in tokens])
-    like_params = [f"%{tok}%" for tok in tokens]
+    like_clauses = " OR ".join([f"(LOWER({text_col}) LIKE ? OR LOWER({src_col}) LIKE ?)" for _ in tokens])
+    like_params = [item for tok in tokens for item in (f"%{tok}%", f"%{tok}%")]
     if has_company:
         sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} WHERE company = ? AND ({like_clauses}) LIMIT ?;"
         return conn.execute(sql, [tenant] + like_params + [top_k]).fetchall()
+    sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} WHERE ({like_clauses}) LIMIT ?;"
+    return conn.execute(sql, like_params + [top_k]).fetchall()
     sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} WHERE ({like_clauses}) LIMIT ?;"
     return conn.execute(sql, like_params + [top_k]).fetchall()
 
