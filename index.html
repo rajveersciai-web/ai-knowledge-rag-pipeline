@@ -3,109 +3,229 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Verifiable AI Knowledge & RAG Search</title>
+  <title>Agentic Multi-Tenant RAG & Gemini Search</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 32px 16px; display: flex; justify-content: center; }
-    .container { max-width: 760px; width: 100%; }
-    .header { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px; margin-bottom: 20px; }
-    .badge { display: inline-block; background: #0ea5e922; color: #38bdf8; border: 1px solid #38bdf855; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
-    h1 { margin: 0 0 8px 0; font-size: 24px; }
-    p.sub { margin: 0; color: #94a3b8; font-size: 14px; }
-    .search-box { display: flex; gap: 10px; margin-top: 18px; }
-    input { flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; }
-    button { background: #2563eb; color: white; border: none; padding: 12px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
-    button:hover { background: #1d4ed8; }
-    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .chip { background: #334155; color: #e2e8f0; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; margin-top: 16px; }
-    .status-pass { color: #34d399; font-weight: 700; }
-    .status-abstain { color: #f87171; font-weight: 700; }
-    .chunk { background: #0f172a; border-left: 4px solid #3b82f6; padding: 12px 14px; border-radius: 8px; margin-top: 10px; }
-    pre { background: #020617; padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 12px; color: #38bdf8; }
-    .links { margin-top: 18px; font-size: 13px; color: #94a3b8; display: flex; gap: 16px; }
-    .links a { color: #38bdf8; text-decoration: none; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 780px;
+    }
+    .badge-top {
+      display: inline-block;
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 26px;
+    }
+    .subtitle {
+      color: #94a3b8;
+      margin: 0 0 20px 0;
+      font-size: 15px;
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 16px;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+    }
+    button {
+      padding: 13px 22px;
+      border-radius: 10px;
+      border: none;
+      background: #2563eb;
+      color: white;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .pill:hover {
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      border: 1px solid #334155;
+    }
+    .agent-card {
+      border-left: 4px solid #8b5cf6;
+    }
+    .answer-card {
+      border-left: 4px solid #10b981;
+    }
+    .abstain-card {
+      border-left: 4px solid #f59e0b;
+    }
+    .card-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .citation {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    pre {
+      background: #020617;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      color: #94a3b8;
+      margin: 8px 0 0 0;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <span class="badge" id="tenantBadge">LIVE FASTAPI + SQLITE RAG ENGINE</span>
-      <h1 id="pageTitle">Verifiable Enterprise Knowledge Search</h1>
-      <p class="sub">Zero-hallucination retrieval: queries SQLite first, returns grounded citations, or safely abstains when no evidence exists.</p>
+    <div class="badge-top" id="tenantBadge">Tenant: default</div>
+    <h1 id="pageTitle">Agentic Multi-Tenant Knowledge Search</h1>
+    <p class="subtitle">2-Step Agentic Tool Router + Tenant-Isolated SQLite + Fail-Closed Gemini Synthesis</p>
 
-      <div class="search-box">
-        <input type="text" id="queryInput" placeholder="Ask a policy question (e.g. refund policy, security SOC2)..." />
-        <button onclick="runSearch()">Ask API</button>
-      </div>
-
-      <div class="chips">
-        <button class="chip" onclick="quickAsk('refund policy')">Try: "refund policy"</button>
-        <button class="chip" onclick="quickAsk('security encryption')">Try: "security encryption"</button>
-        <button class="chip" onclick="quickAsk('free pizza policy')">Try: "free pizza policy" (Abstain Test)</button>
-      </div>
-
-      <div class="links">
-        <a href="/docs" target="_blank">Open Interactive Swagger /docs ↗</a>
-        <a href="/v1/quality-gate" target="_blank">Check Live Quality Gate JSON ↗</a>
-      </div>
+    <div class="search-row">
+      <input type="text" id="queryInput" placeholder="Ask a question (e.g., What solutions are offered? or drought risk alert)..." />
+      <button onclick="runSearch()">Ask Agent</button>
     </div>
 
+    <div class="pills" id="samplePills"></div>
     <div id="resultArea"></div>
   </div>
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const company = params.get("company");
-    if (company) {
-      const cleanName = company.charAt(0).toUpperCase() + company.slice(1);
-      document.getElementById("pageTitle").innerText = `${cleanName} — Grounded Knowledge Search`;
-      document.getElementById("tenantBadge").innerText = `CUSTOM DEMO FOR ${company.toUpperCase()}`;
+    const companySlug = (params.get("company") || "default").trim().toLowerCase();
+    const displayCompany = companySlug.charAt(0).toUpperCase() + companySlug.slice(1);
+
+    document.getElementById("tenantBadge").textContent = `Isolated Tenant: ${companySlug}`;
+    if (companySlug !== "default") {
+      document.getElementById("pageTitle").textContent = `${displayCompany} — Agentic Knowledge & Ops Search`;
     }
 
-    function quickAsk(text) {
-      document.getElementById("queryInput").value = text;
-      runSearch();
-    }
+    const pillsContainer = document.getElementById("samplePills");
+    const samples = companySlug === "nuel"
+      ? ["What solutions does Nuel offer?", "drought risk alert", "ERP integration"]
+      : ["What is the refund policy?", "security compliance SLA", "crypto payout"];
+
+    samples.forEach(text => {
+      const btn = document.createElement("button");
+      btn.className = "pill";
+      btn.textContent = text;
+      btn.onclick = () => {
+        document.getElementById("queryInput").value = text;
+        runSearch();
+      };
+      pillsContainer.appendChild(btn);
+    });
+
+    document.getElementById("queryInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") runSearch();
+    });
 
     async function runSearch() {
       const query = document.getElementById("queryInput").value.trim();
       if (!query) return;
+
       const resultArea = document.getElementById("resultArea");
-      resultArea.innerHTML = `<div class="card">Querying live FastAPI backend...</div>`;
+      resultArea.innerHTML = `<div class="card">🤖 Agent Step 1 planning tool route & querying isolated SQLite for <b>${companySlug}</b>...</div>`;
 
       try {
         const res = await fetch("/v1/retrieve", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: query, top_k: 3, company: (company || "default").toLowerCase() })
+          body: JSON.stringify({ query, top_k: 3, company: companySlug })
         });
         const data = await res.json();
-        const isGrounded = data.status === "GROUNDED";
 
-        let chunksHtml = "";
+        const isSuccess = data.status === "SUCCESS_GROUNDED";
+        const plan = data.agent_plan || {};
+
+        let citationsHtml = "";
         if (data.results && data.results.length > 0) {
-          chunksHtml = data.results.map(r => `
-            <div class="chunk">
-              <strong>Source:</strong> ${r.source} &nbsp;|&nbsp; <strong>Score:</strong> ${r.relevance_score}
-              <p style="margin:6px 0 0 0; color:#cbd5e1;">${r.content}</p>
+          citationsHtml = `
+            <div class="card">
+              <div class="card-label" style="color:#38bdf8;">📚 Verified SQLite Evidence (${data.results.length} chunk${data.results.length > 1 ? "s" : ""})</div>
+              ${data.results.map(r => `<div class="citation"><b>[${r.source}]</b> ${r.content}</div>`).join("")}
             </div>
-          `).join("");
-        } else {
-          chunksHtml = `<p style="color:#fca5a5;">No matching rows found in SQLite. Engine safely abstained instead of guessing.</p>`;
+          `;
         }
 
         resultArea.innerHTML = `
+          <div class="card agent-card">
+            <div class="card-label" style="color:#a78bfa;">🤖 Agent Step 1 — Tool Selected: ${plan.step_1_selected_tool || "n/a"}</div>
+            <div style="font-size:14px; color:#e2e8f0;">${plan.step_1_reasoning || ""}</div>
+          </div>
+
+          <div class="card ${isSuccess ? "answer-card" : "abstain-card"}">
+            <div class="card-label" style="color:${isSuccess ? "#34d399" : "#fbbf24"};">
+              ${isSuccess ? `✨ Grounded AI Answer (${data.model_used || "Gemini"})` : "🛡️ Fail-Closed Guardrail: ABSTAIN_NO_EVIDENCE"}
+            </div>
+            <div style="font-size:16px; line-height:1.6;">${data.synthesized_answer}</div>
+          </div>
+
+          ${citationsHtml}
+
           <div class="card">
-            <div>Status: <span class="${isGrounded ? 'status-pass' : 'status-abstain'}">${data.status}</span> &nbsp;•&nbsp; Matched Rows: ${data.retrieved_count}</div>
-           ${data.synthesized_answer ? `<div class="chunk" style="border-left-color:#10b981; background:#064e3b33;"><strong>✨ Grounded AI Answer:</strong><p style="margin:6px 0 0 0; color:#ecfdf5;">${data.synthesized_answer}</p></div>` : ""}
-            ${chunksHtml}
-            <h4 style="margin:16px 0 8px 0; color:#94a3b8;">Auditable JSON Execution Trace</h4>
+            <div class="card-label" style="color:#94a3b8;">🔍 Structured JSON Audit Trace</div>
             <pre>${JSON.stringify(data, null, 2)}</pre>
           </div>
         `;
       } catch (err) {
-        resultArea.innerHTML = `<div class="card status-abstain">Error calling API: ${err.message}</div>`;
+        resultArea.innerHTML = `<div class="card abstain-card">⚠️ Error contacting API: ${err.message}</div>`;
       }
     }
   </script>
