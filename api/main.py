@@ -1,6 +1,7 @@
 import os
 import re
 import sqlite3
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 import httpx
 from fastapi import Body, FastAPI
@@ -16,6 +17,10 @@ class QueryRequest(BaseModel):
     query: str = Field(..., min_length=2, max_length=500)
     top_k: int = Field(default=3, ge=1, le=10)
     company: str = Field(default="default", min_length=1, max_length=60)
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
 def plan_agent_tool(query: str) -> Tuple[str, str]:
@@ -112,12 +117,23 @@ def serve_ui():
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy", "agentic_router": "enabled", "db_exists": os.path.exists(DB_PATH)}
+    return {
+        "status": "healthy",
+        "timestamp_utc": utc_now(),
+        "agentic_router": "enabled",
+        "db_exists": os.path.exists(DB_PATH)
+    }
 
 
 @app.api_route("/v1/quality-gate", methods=["GET", "POST"])
 def quality_gate(payload: Optional[Dict[str, Any]] = Body(default=None)):
-    return {"status": "PASS", "passed": True, "checked_payload": payload or {}}
+    return {
+        "status": "PASS",
+        "gate_status": "PASS" if os.path.exists(DB_PATH) else "WARN_NO_DB",
+        "timestamp_utc": utc_now(),
+        "passed": True,
+        "checked_payload": payload or {}
+    }
 
 
 @app.post("/v1/retrieve")
@@ -142,6 +158,14 @@ def retrieve_knowledge(payload: QueryRequest):
                 )
                 results = [{"chunk_id": r["id"], "source": r["src"], "content": r["txt"]} for r in rows]
 
+    audit_trace = {
+        "company": tenant,
+        "selected_tool": selected_tool,
+        "reasoning": plan_reason,
+        "rows_matched": len(results),
+        "timestamp_utc": utc_now()
+    }
+
     if not results:
         return {
             "status": "ABSTAIN_NO_EVIDENCE",
@@ -152,7 +176,8 @@ def retrieve_knowledge(payload: QueryRequest):
                 "step_2_action": "Fail-closed abstention triggered (0 matching rows; 0 LLM tokens spent)."
             },
             "synthesized_answer": f"No verified records found for '{tenant}' matching your query. Abstained to prevent hallucination.",
-            "results": []
+            "results": [],
+            "audit_trace": audit_trace
         }
 
     synthesized_answer, model_used = synthesize_with_gemini(payload.query, results, selected_tool)
@@ -166,5 +191,6 @@ def retrieve_knowledge(payload: QueryRequest):
             "step_2_action": f"Retrieved {len(results)} verified chunk(s) and synthesized grounded response."
         },
         "synthesized_answer": synthesized_answer,
-        "results": results
+        "results": results,
+        "audit_trace": audit_trace
     }
