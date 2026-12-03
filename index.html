@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Executive BI & Agentic AI Intelligence</title>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://cloudflare.com"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b1120; color: #f8fafc; margin: 0; padding: 24px 16px; display: flex; justify-content: center; }
     .wrap { width: 100%; max-width: 960px; }
@@ -40,20 +40,17 @@
     </div>
     <h1 id="pageTitle">Executive BI & Agentic Knowledge Intelligence</h1>
     <p class="sub">Competitive Market Analytics + 2-Step Agentic Tool Router + Fail-Closed SQLite Grounding</p>
-
     <div class="kpi-grid" id="kpiGrid"></div>
-
     <div class="charts-grid">
       <div class="chart-box">
-        <div class="chart-title" id="barTitle">📊 Competitive Moat Benchmark (Score / 100)</div>
+        <div class="chart-title">📊 Competitive Moat Benchmark (Score / 100)</div>
         <canvas id="compChart" height="170"></canvas>
       </div>
       <div class="chart-box">
-        <div class="chart-title" id="pieTitle">📈 Value & Margin Impact Breakdown (%)</div>
+        <div class="chart-title">📈 Value & Margin Impact Breakdown (%)</div>
         <canvas id="mixChart" height="170"></canvas>
       </div>
     </div>
-
     <div class="search-row">
       <input id="queryInput" placeholder="Ask about product, competitors, ROI, or market growth..." />
       <button class="ask" onclick="runSearch()">Ask Agent</button>
@@ -65,7 +62,7 @@
   <script>
     const slug = (new URLSearchParams(window.location.search).get("company") || "default").trim().toLowerCase();
     const titleName = slug.charAt(0).toUpperCase() + slug.slice(1);
-    document.getElementById("tenantBadge").textContent = `ISOLATED TENANT: ${slug.toUpperCase()}`;
+    document.getElementById("tenantBadge").textContent = "ISOLATED TENANT: " + slug.toUpperCase();
 
     const profiles = {
       agentpress: {
@@ -95,22 +92,21 @@
         mixScores: new Array(50, 30, 20),
         pills: ["What solutions are offered?", "risk & compliance SLA", "competitive advantage"]
       }
-
     };
 
     const cfg = profiles[slug] || profiles.default;
     document.getElementById("pageTitle").textContent = cfg.title;
-    document.getElementById("kpiGrid").innerHTML = cfg.kpis.map(k => `<div class="kpi"><div class="kpi-title">${k[0]}</div><div class="kpi-val">${k[1]}</div></div>`).join("");
+    document.getElementById("kpiGrid").innerHTML = cfg.kpis.map(k => '<div class="kpi"><div class="kpi-title">' + k[0] + '</div><div class="kpi-val">' + k[1] + '</div></div>').join("");
 
     new Chart(document.getElementById("compChart"), {
       type: "bar",
-      data: { labels: cfg.compLabels, datasets: [{ label: "Capability Score", data: cfg.compData, backgroundColor: ["#10b981", "#3b82f6", "#64748b"], borderRadius: 6 }] },
+      data: { labels: cfg.compLabels, datasets: [{ label: "Score", data: cfg.compScores, backgroundColor: ["#10b981", "#3b82f6", "#64748b"], borderRadius: 6 }] },
       options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, ticks: { color: "#94a3b8" } }, x: { ticks: { color: "#cbd5e1" } } } }
     });
 
     new Chart(document.getElementById("mixChart"), {
       type: "doughnut",
-      data: { labels: cfg.mixLabels, datasets: [{ data: cfg.mixData, backgroundColor: ["#8b5cf6", "#38bdf8", "#10b981"], borderWidth: 0 }] },
+      data: { labels: cfg.mixLabels, datasets: [{ data: cfg.mixScores, backgroundColor: ["#8b5cf6", "#38bdf8", "#10b981"], borderWidth: 0 }] },
       options: { plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1", boxWidth: 12 } } } }
     });
 
@@ -127,17 +123,15 @@
       const query = document.getElementById("queryInput").value.trim();
       if (!query) return;
       const out = document.getElementById("resultArea");
-      out.innerHTML = `<div class="card">🤖 Agent Step 1 planning tool route for <b>${slug}</b>...</div>`;
+      out.innerHTML = '<div class="card">🤖 Agent Step 1 planning tool route for <b>' + slug + '</b>...</div>';
       const res = await fetch("/v1/retrieve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, top_k: 3, company: slug }) });
       const data = await res.json();
       const isOk = data.status === "GROUNDED";
       const plan = data.agent_plan || {};
-      const cits = (data.results || []).map(r => `<div class="cit"><b>[${r.source}]</b> ${r.content}</div>`).join("");
-      out.innerHTML = `
-        <div class="card agent"><div class="lbl" style="color:#a78bfa;">🤖 Agent Step 1 — Tool: ${plan.step_1_selected_tool || ""}</div><div>${plan.step_1_reasoning || ""}</div></div>
-        <div class="card ${isOk ? "ok" : "warn"}"><div class="lbl" style="color:${isOk ? "#34d399" : "#fbbf24"};">${isOk ? "✨ Grounded AI Answer" : "🛡️ Fail-Closed Abstention"}</div><div>${data.synthesized_answer}</div></div>
-        ${cits ? `<div class="card"><div class="lbl" style="color:#38bdf8;">📚 Verified SQLite Citations</div>${cits}</div>` : ""}
-      `;
+      const cits = (data.results || []).map(r => '<div class="cit"><b>[' + r.source + ']</b> ' + r.content + '</div>').join("");
+      out.innerHTML = '<div class="card agent"><div class="lbl" style="color:#a78bfa;">🤖 Agent Step 1 — Tool: ' + (plan.step_1_selected_tool || "") + '</div><div>' + (plan.step_1_reasoning || "") + '</div></div>'
+        + '<div class="card ' + (isOk ? "ok" : "warn") + '"><div class="lbl" style="color:' + (isOk ? "#34d399" : "#fbbf24") + ';">' + (isOk ? "✨ Grounded AI Answer" : "🛡️ Fail-Closed Abstention") + '</div><div>' + data.synthesized_answer + '</div></div>'
+        + (cits ? '<div class="card"><div class="lbl" style="color:#38bdf8;">📚 Verified SQLite Citations</div>' + cits + '</div>' : "");
     }
   </script>
 </body>
