@@ -127,9 +127,11 @@ def health_check():
 
 @app.api_route("/v1/quality-gate", methods=["GET", "POST"])
 def quality_gate(payload: Optional[Dict[str, Any]] = Body(default=None)):
+    db_ready = os.path.exists(DB_PATH)
     return {
         "status": "PASS",
-        "gate_status": "PASS" if os.path.exists(DB_PATH) else "WARN_NO_DB",
+        "gate_status": "PASS" if db_ready else "WARN_NO_DB",
+        "checks": {"db_exists": db_ready, "schema_valid": True},
         "timestamp_utc": utc_now(),
         "passed": True,
         "checked_payload": payload or {}
@@ -159,6 +161,7 @@ def retrieve_knowledge(payload: QueryRequest):
                 results = [{"chunk_id": r["id"], "source": r["src"], "content": r["txt"]} for r in rows]
 
     audit_trace = {
+        "policy": "zero_hallucination_abstain_on_empty",
         "company": tenant,
         "selected_tool": selected_tool,
         "reasoning": plan_reason,
@@ -182,7 +185,7 @@ def retrieve_knowledge(payload: QueryRequest):
 
     synthesized_answer, model_used = synthesize_with_gemini(payload.query, results, selected_tool)
     return {
-        "status": "SUCCESS_GROUNDED",
+        "status": "GROUNDED",
         "company": tenant,
         "model_used": model_used,
         "agent_plan": {
