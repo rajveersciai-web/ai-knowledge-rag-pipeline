@@ -8,7 +8,8 @@
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b1120; color: #f8fafc; margin: 0; padding: 28px 16px; display: flex; justify-content: center; }
     .wrap { width: 100%; max-width: 860px; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .badge { background: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge { background: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 7px 16px; border-radius: 999px; font-size: 15px; font-weight: 800; letter-spacing: 0.5px; }
+    .status-badge { background: #1e293b; color: #34d399; border: 1px solid #334155; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
     h1 { margin: 4px 0; font-size: 25px; }
     .sub { color: #94a3b8; font-size: 14px; margin: 0 0 20px 0; }
     .search-row { display: flex; gap: 10px; margin-bottom: 10px; }
@@ -36,8 +37,8 @@
 <body>
   <div class="wrap">
     <div class="top-bar">
-      <span class="badge" id="tenantBadge">ISOLATED TENANT: DEFAULT</span>
-      <span class="badge" style="color:#34d399;">LIVE AGENTIC RAG + LINE &amp; BI CHARTS</span>
+      <span class="badge" id="tenantBadge">DEFAULT</span>
+      <span class="status-badge">LIVE AGENTIC RAG + LINE &amp; BI CHARTS</span>
     </div>
     <h1 id="pageTitle">Enterprise - Agentic Knowledge Intelligence</h1>
     <p class="sub">2-Step Agentic Tool Router + Fail-Closed SQLite Grounding + Dynamic Line &amp; Benchmark Analytics</p>
@@ -60,7 +61,7 @@
 
   <script>
     var slug = (new URLSearchParams(window.location.search).get("company") || "default").trim().toLowerCase();
-    document.getElementById("tenantBadge").innerText = "ISOLATED TENANT: " + slug.toUpperCase();
+    document.getElementById("tenantBadge").innerText = slug.toUpperCase();
     if (slug !== "default") {
       document.getElementById("pageTitle").innerText = slug.toUpperCase() + " - Agentic BI & Line Analytics";
     }
@@ -99,9 +100,9 @@
       svg.style.width = "100%";
       svg.style.height = "155px";
 
-      var xs =;
-      var pts = [];
-      var areaPts = ["55,122"];
+      var xs = new Array(55, 205, 355, 505);
+      var pts = new Array();
+      var areaPts = new Array("55,122");
       for (var i = 0; i < 4; i++) {
         var y = 122 - Math.round((vals[i] / 100) * 88);
         pts.push(xs[i] + "," + y);
@@ -165,18 +166,18 @@
       if (q.indexOf("roi") !== -1 || q.indexOf("saving") !== -1 || q.indexOf("growth") !== -1 || q.indexOf("profit") !== -1) {
         heading = "EXECUTIVE TRAJECTORY & MARGIN ANALYTICS";
         lineChart = tenant === "agentpress"
-          ? buildSvgLineChart("AGENTPRESS VERIFIED CLIENT SAVINGS TRAJECTORY ($M / YR)", ["Q1", "Q2", "Q3", "Q4"], [22, 48, 76, 100], ["$0.4M", "$0.9M", "$1.5M", "$2.1M"])
-          : buildSvgLineChart("DESKTOP AI DAILY AUTOMATION GROWTH TRAJECTORY", ["Q1", "Q2", "Q3", "Q4"], [20, 46, 75, 100], ["15k/day", "42k/day", "85k/day", "140k/day"]);
-        rows = [["Operational Cost Reduction", 88], ["Workflow Time-to-Value Speedup", 79], ["Recurring Margin Lift", 74]];
+          ? buildSvgLineChart("AGENTPRESS VERIFIED CLIENT SAVINGS TRAJECTORY ($M / YR)", new Array("Q1", "Q2", "Q3", "Q4"), new Array(22, 48, 76, 100), new Array("$0.4M", "$0.9M", "$1.5M", "$2.1M"))
+          : buildSvgLineChart("DESKTOP AI DAILY AUTOMATION GROWTH TRAJECTORY", new Array("Q1", "Q2", "Q3", "Q4"), new Array(20, 46, 75, 100), new Array("15k/day", "42k/day", "85k/day", "140k/day"));
+        rows = new Array(new Array("Operational Cost Reduction", 88), new Array("Workflow Time-to-Value Speedup", 79), new Array("Recurring Margin Lift", 74));
       } else if (q.indexOf("compet") !== -1 || q.indexOf("moat") !== -1 || q.indexOf("uipath") !== -1) {
         heading = "COMPETITIVE MOAT & ADOPTION CURVE";
-        lineChart = buildSvgLineChart("ENTERPRISE WORKFLOW ADOPTION VELOCITY (%)", ["Month 1", "Month 3", "Month 6", "Month 12"], [28, 56, 82, 96], ["28%", "56%", "82%", "96%"]);
+        lineChart = buildSvgLineChart("ENTERPRISE WORKFLOW ADOPTION VELOCITY (%)", new Array("Month 1", "Month 3", "Month 6", "Month 12"), new Array(28, 56, 82, 96), new Array("28%", "56%", "82%", "96%"));
         rows = tenant === "agentpress"
-          ? [["AgentPress AI Discovery + Custom Ops", 94], ["Legacy RPA (UiPath)", 62], ["Generic Chatbots", 41]]
-          : [["IrukaDark Lightweight Desktop Sub-AI", 91], ["Heavy OS Copilots", 64], ["Manual PC Workflows", 38]];
+          ? new Array(new Array("AgentPress AI Discovery + Custom Ops", 94), new Array("Legacy RPA (UiPath)", 62), new Array("Generic Chatbots", 41))
+          : new Array(new Array("IrukaDark Lightweight Desktop Sub-AI", 91), new Array("Heavy OS Copilots", 64), new Array("Manual PC Workflows", 38));
       } else if (q.indexOf("policy") !== -1 || q.indexOf("security") !== -1 || q.indexOf("sla") !== -1) {
         heading = "COMPLIANCE & SLA COVERAGE";
-        rows = [["Encryption & Access Control", 98], ["Audit Traceability", 95], ["Zero-Hallucination Guardrail", 100]];
+        rows = new Array(new Array("Encryption & Access Control", 98), new Array("Audit Traceability", 95), new Array("Zero-Hallucination Guardrail", 100));
       }
       if (!rows) return;
 
@@ -184,11 +185,3 @@
       if (lineChart) card.appendChild(lineChart);
 
       for (var i = 0; i < rows.length; i++) {
-        var row = document.createElement("div");
-        row.className = "bar-row";
-        var head = document.createElement("div");
-        head.className = "bar-head";
-        head.innerText = rows[i][0] + " - " + rows[i][1] + "%";
-        var bg = document.createElement("div");
-        bg.className = "bar-bg";
-        var fill = document.createElement("div");
