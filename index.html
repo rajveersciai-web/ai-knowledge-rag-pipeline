@@ -3,155 +3,168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Executive BI & Agentic AI Intelligence</title>
+  <title>Agentic BI & Knowledge Intelligence</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b1120; color: #f8fafc; margin: 0; padding: 24px 16px; display: flex; justify-content: center; }
-    .wrap { width: 100%; max-width: 960px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b1120; color: #f8fafc; margin: 0; padding: 28px 16px; display: flex; justify-content: center; }
+    .wrap { width: 100%; max-width: 860px; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .badge { background: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    h1 { margin: 4px 0; font-size: 24px; }
-    .sub { color: #94a3b8; font-size: 14px; margin: 0 0 18px 0; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { background: #111827; border: 1px solid #1f2937; border-top: 3px solid #38bdf8; border-radius: 10px; padding: 14px; }
-    .kpi-title { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 700; }
-    .kpi-val { font-size: 20px; font-weight: 800; color: #f8fafc; margin-top: 4px; }
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .chart-box { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 16px; }
-    .chart-title { font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 12px; }
-    .bar-row { margin-bottom: 11px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
-    .bar-bg { background: #1e293b; height: 10px; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+    h1 { margin: 4px 0; font-size: 25px; }
+    .sub { color: #94a3b8; font-size: 14px; margin: 0 0 20px 0; }
     .search-row { display: flex; gap: 10px; margin-bottom: 10px; }
-    input { flex: 1; padding: 13px 16px; border-radius: 10px; border: 1px solid #334155; background: #111827; color: #fff; font-size: 15px; outline: none; }
-    button.ask { padding: 13px 22px; border-radius: 10px; border: none; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; }
+    input { flex: 1; padding: 14px 16px; border-radius: 10px; border: 1px solid #334155; background: #111827; color: #fff; font-size: 15px; outline: none; }
+    button.ask { padding: 14px 22px; border-radius: 10px; border: none; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; }
     .hint { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
-    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .pill { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; padding: 7px 13px; border-radius: 999px; font-size: 12px; cursor: pointer; }
     .pill:hover { border-color: #38bdf8; color: #ffffff; }
     .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .bi-card { border-top: 3px solid #38bdf8; }
     .agent { border-left: 4px solid #8b5cf6; }
     .ok { border-left: 4px solid #10b981; }
     .warn { border-left: 4px solid #f59e0b; }
-    .lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: 6px; }
+    .lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #0b1120; border: 1px solid #1f2937; border-radius: 8px; padding: 10px; }
+    .kpi-t { font-size: 11px; color: #94a3b8; }
+    .kpi-v { font-size: 18px; font-weight: 800; color: #38bdf8; margin-top: 2px; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    .bar-bg { background: #1e293b; height: 9px; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
     .cit { background: #0b1120; border: 1px solid #1f2937; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 13px; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top-bar">
-      <span class="badge" id="tenantBadge">TENANT: DEFAULT</span>
-      <span class="badge" id="liveStatus" style="color:#34d399;">● LIVE BI + AGENTIC RAG ENGINE</span>
+      <span class="badge" id="tenantBadge">ISOLATED TENANT: DEFAULT</span>
+      <span class="badge" style="color:#34d399;">● LIVE AGENTIC RAG + DYNAMIC BI</span>
     </div>
-    <h1 id="pageTitle">Executive BI & Agentic Knowledge Intelligence</h1>
-    <p class="sub">Competitive Market Analytics + 2-Step Agentic Tool Router + Fail-Closed SQLite Grounding</p>
-
-    <div class="kpi-grid" id="kpiGrid"></div>
-
-    <div class="charts-grid">
-      <div class="chart-box">
-        <div class="chart-title" id="leftChartTitle">📊 Competitive Moat Benchmark (Score / 100)</div>
-        <div id="leftBars"></div>
-      </div>
-      <div class="chart-box">
-        <div class="chart-title" id="rightChartTitle">📈 Value & Margin Impact Breakdown (%)</div>
-        <div id="rightBars"></div>
-      </div>
-    </div>
+    <h1 id="pageTitle">Enterprise — Agentic Knowledge Intelligence</h1>
+    <p class="sub">2-Step Agentic Tool Router + Fail-Closed SQLite Grounding + Query-Triggered BI Analytics</p>
 
     <div class="search-row">
       <input id="queryInput" placeholder="Ask a question..." />
-      <button class="ask" onclick="runSearch()">Ask Agent</button>
+      <button class="ask" id="askBtn">Ask Agent</button>
     </div>
-    <div class="hint">💡 Try clicking a sample question below:</div>
+    <div class="hint">💡 Click a sample prompt below to test live retrieval &amp; charts:</div>
     <div class="pills" id="samplePills"></div>
     <div id="resultArea"></div>
   </div>
 
   <script>
     const slug = (new URLSearchParams(window.location.search).get("company") || "default").trim().toLowerCase();
-    const titleName = slug.charAt(0).toUpperCase() + slug.slice(1);
+    const niceName = slug.charAt(0).toUpperCase() + slug.slice(1);
     document.getElementById("tenantBadge").textContent = "ISOLATED TENANT: " + slug.toUpperCase();
 
-    const profiles = {
+    const tenantConfig = {
       agentpress: {
-        title: "AgentPress — Revenue AI & Competitive BI Dashboard",
-        placeholder: "Ask about AgentPress workflows, $2.1M ROI, or UiPath moat...",
-        kpis: [["Verified Client ROI", "$2.1M / yr"], ["Workflow Discovery", "AI-Automated"], ["Active Agent Tool", "Ready (3 Tools)"]],
-        comp: [["AgentPress (AI Discovery + Custom Ops)", 94, "#10b981"], ["Legacy RPA (UiPath)", 62, "#3b82f6"], ["Generic Chatbots", 45, "#64748b"]],
-        mix: [["Back-Office Labor Savings", 55, "#8b5cf6"], ["Faster Invoice Collection", 25, "#38bdf8"], ["Expansion Revenue", 20, "#10b981"]],
-        pills: ["What solutions does AgentPress offer?", "competitive moat vs UiPath", "market growth & profitability"]
+        title: "AgentPress — Revenue AI & Competitive Intelligence",
+        placeholder: "Try: roi, competitive moat, or What solutions does AgentPress offer?",
+        pills: ["What solutions does AgentPress offer?", "roi and labor savings", "competitive moat vs UiPath", "market growth & profitability"]
       },
       irukadark: {
-        title: "CORe / IrukaDark — Desktop Sub-AI & Market BI Dashboard",
-        placeholder: "Ask about IrukaDark desktop AI, speed, or Copilot comparison...",
-        kpis: [["Execution Latency", "Sub-150ms"], ["Target Surface", "Everyday PC Ops"], ["Active Agent Tool", "Ready (3 Tools)"]],
-        comp: [["IrukaDark (Lightweight PC Sub-AI)", 91, "#10b981"], ["Heavy OS Copilots", 64, "#3b82f6"], ["Manual Tab & Email Ops", 38, "#64748b"]],
-        mix: [["Email & Article Triage", 45, "#8b5cf6"], ["Browser Tab Organization", 30, "#38bdf8"], ["Daily Micro-Tasks", 25, "#10b981"]],
+        title: "CORe / IrukaDark — Desktop Sub-AI Intelligence",
+        placeholder: "Try: competitive landscape, market growth, or What solutions does IrukaDark offer?",
         pills: ["What solutions does IrukaDark offer?", "competitive landscape", "market growth & margins"]
       },
       default: {
-        title: (slug === "default" ? "Enterprise" : titleName) + " — BI & Agentic Knowledge Dashboard",
-        placeholder: "Ask about refund policy, SOC2 security, or SLA...",
-        kpis: [["Hallucination Rate", "0.0% (Fail-Closed)"], ["Tenant Isolation", "Strict SQL Scope"], ["Active Agent Tool", "Ready (3 Tools)"]],
-        comp: [["This Agentic RAG Engine", 95, "#10b981"], ["Unverified Raw LLM", 50, "#3b82f6"], ["Basic Keyword Search", 42, "#64748b"]],
-        mix: [["Grounded Evidence Synthesis", 50, "#8b5cf6"], ["Zero-Evidence Safe Abstain", 30, "#38bdf8"], ["Audit Traceability", 20, "#10b981"]],
-        pills: ["What is the refund policy?", "SOC2 security & encryption", "What solutions are offered?"]
+        title: (slug === "default" ? "Enterprise" : niceName) + " — Agentic Knowledge Intelligence",
+        placeholder: "Try: return policy, SOC2 security, or What solutions are offered?",
+        pills: ["What is the return policy?", "SOC2 security & encryption", "What solutions are offered?"]
       }
     };
 
-    const cfg = profiles[slug] || profiles.default;
+    const cfg = tenantConfig[slug] || tenantConfig.default;
     document.getElementById("pageTitle").textContent = cfg.title;
     document.getElementById("queryInput").placeholder = cfg.placeholder;
 
-    function renderKpis(kpis) {
-      document.getElementById("kpiGrid").innerHTML = kpis.map(k =>
-        '<div class="kpi"><div class="kpi-title">' + k[0] + '</div><div class="kpi-val">' + k[1] + '</div></div>'
-      ).join("");
-    }
-
-    function renderBars(elId, rows) {
-      document.getElementById(elId).innerHTML = rows.map(r =>
-        '<div class="bar-row"><div class="bar-head"><span>' + r[0] + '</span><b>' + r[1] + '%</b></div>' +
-        '<div class="bar-bg"><div class="bar-fill" style="width:' + r[1] + '%; background:' + r[2] + ';"></div></div></div>'
-      ).join("");
-    }
-
-    renderKpis(cfg.kpis);
-    renderBars("leftBars", cfg.comp);
-    renderBars("rightBars", cfg.mix);
-
-    const pillsEl = document.getElementById("samplePills");
-    cfg.pills.forEach(p => {
-      const b = document.createElement("button");
-      b.className = "pill";
-      b.textContent = p;
-      b.onclick = () => { document.getElementById("queryInput").value = p; runSearch(); };
-      pillsEl.appendChild(b);
+    const pillsBox = document.getElementById("samplePills");
+    cfg.pills.forEach(function(text) {
+      const btn = document.createElement("button");
+      btn.className = "pill";
+      btn.textContent = text;
+      btn.onclick = function() {
+        document.getElementById("queryInput").value = text;
+        runSearch();
+      };
+      pillsBox.appendChild(btn);
     });
-    document.getElementById("queryInput").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
+
+    document.getElementById("askBtn").onclick = runSearch;
+    document.getElementById("queryInput").onkeydown = function(e) {
+      if (e.key === "Enter") runSearch();
+    };
+
+    function buildDynamicBiHtml(query, tenant, chunkCount) {
+      const q = query.toLowerCase();
+      let chartTitle = "";
+      let kpis = [];
+      let bars = [];
+
+      if (q.indexOf("roi") !== -1 || q.indexOf("saving") !== -1 || q.indexOf("profit") !== -1 || q.indexOf("margin") !== -1 || q.indexOf("growth") !== -1) {
+        chartTitle = "📈 Financial ROI & Margin Impact Analytics";
+        kpis = tenant === "agentpress"
+          ? [["Verified Client ROI", "$2.1M / yr"], ["Discovery Speedup", "4.5x Faster"], ["Evidence Chunks", chunkCount + " Verified"]]
+          : [["Inference Efficiency", "Low-Latency"], ["Margin Driver", "Recurring SaaS"], ["Evidence Chunks", chunkCount + " Verified"]];
+        bars = [
+          ["Direct Operational Cost Reduction", 88, "#10b981"],
+          ["Workflow & Time-to-Value Acceleration", 79, "#38bdf8"],
+          ["Expansion & Recurring Margin Lift", 72, "#8b5cf6"]
+        ];
+      } else if (q.indexOf("compet") !== -1 || q.indexOf("moat") !== -1 || q.indexOf("uipath") !== -1 || q.indexOf("copilot") !== -1) {
+        chartTitle = "📊 Competitive Landscape & Differentiation Benchmark";
+        kpis = [["Market Positioning", "High Moat"], ["Setup Friction", "Low / Rapid"], ["Evidence Chunks", chunkCount + " Verified"]];
+        bars = tenant === "agentpress"
+          ? [["AgentPress (AI Discovery + Custom Ops)", 94, "#10b981"], ["Legacy RPA (UiPath)", 62, "#3b82f6"], ["Generic Chatbots", 41, "#64748b"]]
+          : [["IrukaDark (Lightweight PC Sub-AI)", 91, "#10b981"], ["Heavy OS Copilots", 64, "#3b82f6"], ["Manual Tab/Email Ops", 38, "#64748b"]];
+      } else if (q.indexOf("policy") !== -1 || q.indexOf("refund") !== -1 || q.indexOf("security") !== -1 || q.indexOf("sla") !== -1) {
+        chartTitle = "🛡️ Enterprise Compliance & Policy SLA Metrics";
+        kpis = [["Refund Processing", "14 Bus. Days"], ["Notice Window", "30 Days"], ["Evidence Chunks", chunkCount + " Verified"]];
+        bars = [
+          ["Data Encryption & Access Control", 98, "#10b981"],
+          ["Automated Audit Traceability", 95, "#38bdf8"],
+          ["Hallucination Risk Exposure", 0, "#ef4444"]
+        ];
+      } else {
+        return "";
+      }
+
+      const kpiHtml = kpis.map(function(k) {
+        return '<div class="kpi"><div class="kpi-t">' + k[0] + '</div><div class="kpi-v">' + k[1] + '</div></div>';
+      }).join("");
+
+      const barHtml = bars.map(function(b) {
+        return '<div class="bar-row"><div class="bar-head"><span>' + b[0] + '</span><b>' + b[1] + '%</b></div><div class="bar-bg"><div class="bar-fill" style="width:' + b[1] + '%;background:' + b[2] + ';"></div></div></div>';
+      }).join("");
+
+      return '<div class="card bi-card"><div class="lbl" style="color:#38bdf8;">' + chartTitle + '</div><div class="kpi-strip">' + kpiHtml + '</div>' + barHtml + '</div>';
+    }
 
     async function runSearch() {
       const query = document.getElementById("queryInput").value.trim();
       if (!query) return;
       const out = document.getElementById("resultArea");
       out.innerHTML = '<div class="card">🤖 Agent Step 1 planning tool route for <b>' + slug + '</b>...</div>';
-      const res = await fetch("/v1/retrieve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, top_k: 3, company: slug }) });
-      const data = await res.json();
-      const isOk = data.status === "GROUNDED";
-      const plan = data.agent_plan || {};
-      const rowsMatched = (data.results || []).length;
 
-      // Dynamically update top BI KPI card with live query metrics!
-      const updatedKpis = [
-        cfg.kpis[0],
-        ["Verified Chunks Found", rowsMatched + " Match" + (rowsMatched === 1 ? "" : "es")],
-        ["Agent Tool Routed", (plan.step_1_selected_tool || "search").replace("tool_", "").toUpperCase()]
-      ];
-      renderKpis(updatedKpis);
+      try {
+        const res = await fetch("/v1/retrieve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: query, top_k: 3, company: slug })
+        });
+        const data = await res.json();
+        const isOk = data.status === "GROUNDED";
+        const plan = data.agent_plan || {};
+        const results = data.results || [];
+        const biHtml = isOk ? buildDynamicBiHtml(query, slug, results.length) : "";
 
-      const cits = (data.results || []).map(r => '<div class="cit"><b>[' + r.source + ']</b> ' + r.content + '</div>').join("");
-      out.innerHTML = '<div class="card agent"><div class="lbl" style="color:#a78bfa;">🤖 Agent Step 1 — Tool: ' + (plan.step_1_selected_tool || "") + '</div><div>' + (plan.step_1_reasoning || "") + '</div></div>'
-        + '<div class="card ' + (isOk ? "ok" : "warn") + '"><div class="lbl" style="color:' + (isOk ? "#34d399" : "#fbbf24") + ';">' + (isOk ? "✨ Grounded AI Answer" : "🛡️ Fail-Closed Abstention") + '</div><div>' + data.synthesized_answer + '</div></div>'
-        + (cits ? '<div class="card"><div class="lbl" style="color:#38bdf8;">📚 Verified SQLite Citations</div>' + cits + '</div>' : "");
-    }
+        const cits = results.map(function(r) {
+          return '<div class="cit"><b>[' + r.source + ']</b> ' + r.content + '</div>';
+        }).join("");
+
+        out.innerHTML =
+          '<div class="card agent"><div class="lbl" style="color:#a78bfa;">🤖 Agent Step 1 — Tool: ' + (plan.step_1_selected_tool || "") + '</div><div>' + (plan.step_1_reasoning || "") + '</div></div>' +
+          '<div class="card ' + (isOk ? "ok" : "warn") + '"><div class="lbl" style="color:' + (isOk ? "#34d399" : "#fbbf24") + ';">' + (isOk ? "✨ Grounded AI Answer" : "🛡️ Fail-Closed Abstention") + '</div><div>' + data.synthesized_answer + '</div></div>' +
+          biHtml +
