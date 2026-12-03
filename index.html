@@ -71,30 +71,31 @@
       agentpress: {
         title: "AgentPress — Revenue AI & Competitive BI Dashboard",
         kpis: [["Verified Client ROI", "$2.1M / yr"], ["Workflow Discovery", "AI-Automated"], ["Security Posture", "SOC 2 Type II"]],
-        compLabels: ["AgentPress", "Legacy RPA (UiPath)", "Generic Chatbots"],
-        compData:,
-        mixLabels: ["Back-Office Labor Savings", "Faster Invoicing", "Expansion Revenue"],
-        mixData:,
+        compLabels: ["AgentPress", "Legacy RPA", "Generic Bots"],
+        compScores: new Array(94, 62, 45),
+        mixLabels: ["Labor Savings", "Faster Invoicing", "Expansion Rev"],
+        mixScores: new Array(55, 25, 20),
         pills: ["What solutions does AgentPress offer?", "competitive moat vs UiPath", "market growth & profitability"]
       },
       irukadark: {
         title: "CORe / IrukaDark — Desktop Sub-AI & Market BI Dashboard",
-        kpis: [["Execution Latency", "Sub-150ms"], ["Target Surface", "Everyday PC Ops"], ["Inference Model", "Low-Cost Edge/API"]],
-        compLabels: ["IrukaDark Sub-AI", "Heavy OS Copilots", "Manual Tab/Email"],
-        compData:,
-        mixLabels: ["Email & Reading Triage", "PC Tab Organization", "Micro-Task Automation"],
-        mixData:,
+        kpis: [["Execution Latency", "Sub-150ms"], ["Target Surface", "Everyday PC Ops"], ["Inference Model", "Low-Cost Edge"]],
+        compLabels: ["IrukaDark", "Heavy Copilots", "Manual Ops"],
+        compScores: new Array(91, 64, 38),
+        mixLabels: ["Email & Reading", "Tab Organization", "Micro-Tasks"],
+        mixScores: new Array(45, 30, 25),
         pills: ["What solutions does IrukaDark offer?", "competitive landscape", "market growth & margins"]
       },
       default: {
-        title: `${slug === "default" ? "Enterprise" : titleName} — BI & Agentic Knowledge Dashboard`,
+        title: (slug === "default" ? "Enterprise" : titleName) + " — BI & Agentic Knowledge Dashboard",
         kpis: [["Hallucination Rate", "0.0% (Fail-Closed)"], ["Tenant Isolation", "Strict SQL Scope"], ["Agent Router", "3 Live Tools"]],
-        compLabels: ["This Agentic Engine", "Unverified LLM Chat", "Legacy Keyword Search"],
-        compData:,
-        mixLabels: ["Grounded Synthesis", "Zero-Evidence Abstain", "Audit Traceability"],
-        mixData:,
+        compLabels: ["This Engine", "Unverified LLM", "Keyword Search"],
+        compScores: new Array(95, 50, 42),
+        mixLabels: ["Grounded AI", "Safe Abstain", "Audit Trace"],
+        mixScores: new Array(50, 30, 20),
         pills: ["What solutions are offered?", "risk & compliance SLA", "competitive advantage"]
       }
+
     };
 
     const cfg = profiles[slug] || profiles.default;
