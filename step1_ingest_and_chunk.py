@@ -79,6 +79,38 @@ raw_documents = [
             "Nuel deploys quickly alongside your existing ERP and planning systems without requiring you to replace your current ERP infrastructure."
         ),
     },
+    {
+        "company": "agentpress",
+        "doc_title": "AgentPress Core Product & Architecture",
+        "chunk_text": "AgentPress builds AI agents that interview mid-market teams to discover automation opportunities, rank ROI workflows, deliver working prototypes, and integrate securely with SaaS and homegrown back-office systems under SOC 2 Type II compliance."
+    },
+    {
+        "company": "agentpress",
+        "doc_title": "AgentPress Competitive Landscape & Moat",
+        "chunk_text": "Unlike generic horizontal chatbot builders or pure RPA tools like UiPath, AgentPress differentiates through automated employee discovery interviews paired with custom prebuilt back-office workflows that delivered $2.1M in annual labor savings for clients like A Place for Mom."
+    },
+    {
+        "company": "agentpress",
+        "doc_title": "AgentPress Market Growth & Profitability Drivers",
+        "chunk_text": "Mid-market B2B workflow automation is expanding rapidly as CFOs prioritize measurable labor savings and faster invoice collection over experimental AI pilots, creating high-margin recurring deployment and customization revenue."
+    },
+
+    # --- TENANT 2: CORe / IRUKADARK (Desktop Sub-AI & LLM Productivity) ---
+    {
+        "company": "irukadark",
+        "doc_title": "IrukaDark Core Product & Capabilities",
+        "chunk_text": "IrukaDark by CORe is a lightweight desktop Super sub-AI built to automate everyday PC friction including browser tab organization, article summarization, email triage, and local LLM-assisted micro-tasks."
+    },
+    {
+        "company": "irukadark",
+        "doc_title": "IrukaDark Competitive Landscape & Moat",
+        "chunk_text": "While heavy enterprise suites like Microsoft Copilot target large corporate contracts, IrukaDark competes on blazing-fast desktop execution and zero-friction consumer/prosumer micro-automation for daily PC workflows."
+    },
+    {
+        "company": "irukadark",
+        "doc_title": "IrukaDark Market Growth & Profitability Drivers",
+        "chunk_text": "AI desktop assistants represent a fast-growing B2C and prosumer productivity category where low-latency API routing and lightweight client execution keep inference costs low and support scalable subscription margins."
+    },
 ]
 
 ingested_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
