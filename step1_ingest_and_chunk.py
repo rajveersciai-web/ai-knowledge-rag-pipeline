@@ -81,36 +81,59 @@ raw_documents = [
     },
     {
         "company": "agentpress",
-        "doc_title": "AgentPress Core Product & Architecture",
-        "chunk_text": "AgentPress builds AI agents that interview mid-market teams to discover automation opportunities, rank ROI workflows, deliver working prototypes, and integrate securely with SaaS and homegrown back-office systems under SOC 2 Type II compliance."
+        "title": "AgentPress Core Product & Architecture",
+        "department": "Product & Architecture",
+        "content": (
+            "AgentPress builds AI agents that interview mid-market teams to discover automation opportunities, rank ROI workflows, and deliver working prototypes. "
+            "AgentPress connects securely with SaaS and homegrown back-office systems under SOC 2 Type II compliance on AWS or on-prem."
+        ),
     },
     {
         "company": "agentpress",
-        "doc_title": "AgentPress Competitive Landscape & Moat",
-        "chunk_text": "Unlike generic horizontal chatbot builders or pure RPA tools like UiPath, AgentPress differentiates through automated employee discovery interviews paired with custom prebuilt back-office workflows that delivered $2.1M in annual labor savings for clients like A Place for Mom."
+        "title": "AgentPress Competitive Landscape & Moat",
+        "department": "Competitive Intelligence",
+        "content": (
+            "Unlike generic horizontal chatbot builders or legacy RPA tools like UiPath, AgentPress automates employee discovery interviews and ships custom prebuilt back-office workflows. "
+            "AgentPress delivered $2.1M in annual labor savings for clients like A Place for Mom."
+        ),
     },
     {
         "company": "agentpress",
-        "doc_title": "AgentPress Market Growth & Profitability Drivers",
-        "chunk_text": "Mid-market B2B workflow automation is expanding rapidly as CFOs prioritize measurable labor savings and faster invoice collection over experimental AI pilots, creating high-margin recurring deployment and customization revenue."
+        "title": "AgentPress Market Growth & Profitability Drivers",
+        "department": "Market & Financial Strategy",
+        "content": (
+            "Mid-market B2B workflow automation is growing rapidly as CFOs prioritize measurable labor savings and faster invoice collection over experimental AI pilots. "
+            "Prebuilt back-office workflow modules drive high-margin recurring deployment and expansion revenue."
+        ),
+    },
+    {
+        "company": "irukadark",
+        "title": "IrukaDark Core Product & Capabilities",
+        "department": "Product & Architecture",
+        "content": (
+            "IrukaDark by CORe is a lightweight desktop Super sub-AI built to automate everyday PC friction. "
+            "IrukaDark handles browser tab organization, article summarization, email management, and LLM-assisted micro-tasks."
+        ),
+    },
+    {
+        "company": "irukadark",
+        "title": "IrukaDark Competitive Landscape & Moat",
+        "department": "Competitive Intelligence",
+        "content": (
+            "While heavy enterprise suites like Microsoft Copilot target large corporate contracts, IrukaDark focuses on blazing-fast desktop execution and zero-friction PC automation. "
+            "IrukaDark wins prosumers and daily PC users who need instant micro-task speed."
+        ),
+    },
+    {
+        "company": "irukadark",
+        "title": "IrukaDark Market Growth & Profitability Drivers",
+        "department": "Market & Financial Strategy",
+        "content": (
+            "Desktop AI assistants represent a fast-expanding productivity market where low-latency API routing keeps inference costs low. "
+            "Lightweight local execution supports high-margin subscription growth."
+        ),
     },
 
-    # --- TENANT 2: CORe / IRUKADARK (Desktop Sub-AI & LLM Productivity) ---
-    {
-        "company": "irukadark",
-        "doc_title": "IrukaDark Core Product & Capabilities",
-        "chunk_text": "IrukaDark by CORe is a lightweight desktop Super sub-AI built to automate everyday PC friction including browser tab organization, article summarization, email triage, and local LLM-assisted micro-tasks."
-    },
-    {
-        "company": "irukadark",
-        "doc_title": "IrukaDark Competitive Landscape & Moat",
-        "chunk_text": "While heavy enterprise suites like Microsoft Copilot target large corporate contracts, IrukaDark competes on blazing-fast desktop execution and zero-friction consumer/prosumer micro-automation for daily PC workflows."
-    },
-    {
-        "company": "irukadark",
-        "doc_title": "IrukaDark Market Growth & Profitability Drivers",
-        "chunk_text": "AI desktop assistants represent a fast-growing B2C and prosumer productivity category where low-latency API routing and lightweight client execution keep inference costs low and support scalable subscription margins."
-    },
 ]
 
 ingested_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
