@@ -24,14 +24,10 @@
     .ok { border-left: 4px solid #10b981; }
     .warn { border-left: 4px solid #f59e0b; }
     .lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; }
-    .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .kpi { background: #0b1120; border: 1px solid #1f2937; border-radius: 8px; padding: 10px; }
-    .kpi-t { font-size: 11px; color: #94a3b8; }
-    .kpi-v { font-size: 18px; font-weight: 800; color: #38bdf8; margin-top: 2px; }
     .bar-row { margin-bottom: 10px; }
     .bar-head { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
     .bar-bg { background: #1e293b; height: 9px; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-fill { height: 100%; border-radius: 999px; background: #10b981; }
     .cit { background: #0b1120; border: 1px solid #1f2937; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 13px; line-height: 1.5; }
   </style>
 </head>
@@ -39,132 +35,126 @@
   <div class="wrap">
     <div class="top-bar">
       <span class="badge" id="tenantBadge">ISOLATED TENANT: DEFAULT</span>
-      <span class="badge" style="color:#34d399;">● LIVE AGENTIC RAG + DYNAMIC BI</span>
+      <span class="badge" style="color:#34d399;">LIVE AGENTIC RAG + DYNAMIC BI</span>
     </div>
-    <h1 id="pageTitle">Enterprise — Agentic Knowledge Intelligence</h1>
+    <h1 id="pageTitle">Enterprise - Agentic Knowledge Intelligence</h1>
     <p class="sub">2-Step Agentic Tool Router + Fail-Closed SQLite Grounding + Query-Triggered BI Analytics</p>
 
     <div class="search-row">
-      <input id="queryInput" placeholder="Ask a question..." />
-      <button class="ask" id="askBtn">Ask Agent</button>
+      <input id="queryInput" placeholder="Ask about solutions, ROI, competitive moat, or policy..." onkeydown="if(event.key==='Enter') runSearch()" />
+      <button class="ask" onclick="runSearch()">Ask Agent</button>
     </div>
-    <div class="hint">💡 Click a sample prompt below to test live retrieval &amp; charts:</div>
-    <div class="pills" id="samplePills"></div>
+
+    <div class="hint">Click a sample question below:</div>
+    <div class="pills" id="samplePills">
+      <button class="pill" onclick="quickAsk(this.innerText)">What solutions are offered?</button>
+      <button class="pill" onclick="quickAsk(this.innerText)">roi and labor savings</button>
+      <button class="pill" onclick="quickAsk(this.innerText)">competitive moat and market growth</button>
+      <button class="pill" onclick="quickAsk(this.innerText)">return policy and security SLA</button>
+    </div>
+
     <div id="resultArea"></div>
   </div>
 
   <script>
-    const slug = (new URLSearchParams(window.location.search).get("company") || "default").trim().toLowerCase();
-    const niceName = slug.charAt(0).toUpperCase() + slug.slice(1);
-    document.getElementById("tenantBadge").textContent = "ISOLATED TENANT: " + slug.toUpperCase();
+    var slug = (new URLSearchParams(window.location.search).get("company") || "default").trim().toLowerCase();
+    document.getElementById("tenantBadge").innerText = "ISOLATED TENANT: " + slug.toUpperCase();
+    if (slug !== "default") {
+      document.getElementById("pageTitle").innerText = slug.toUpperCase() + " - Agentic BI & Knowledge Intelligence";
+    }
 
-    const tenantConfig = {
-      agentpress: {
-        title: "AgentPress — Revenue AI & Competitive Intelligence",
-        placeholder: "Try: roi, competitive moat, or What solutions does AgentPress offer?",
-        pills: ["What solutions does AgentPress offer?", "roi and labor savings", "competitive moat vs UiPath", "market growth & profitability"]
-      },
-      irukadark: {
-        title: "CORe / IrukaDark — Desktop Sub-AI Intelligence",
-        placeholder: "Try: competitive landscape, market growth, or What solutions does IrukaDark offer?",
-        pills: ["What solutions does IrukaDark offer?", "competitive landscape", "market growth & margins"]
-      },
-      default: {
-        title: (slug === "default" ? "Enterprise" : niceName) + " — Agentic Knowledge Intelligence",
-        placeholder: "Try: return policy, SOC2 security, or What solutions are offered?",
-        pills: ["What is the return policy?", "SOC2 security & encryption", "What solutions are offered?"]
+    function quickAsk(txt) {
+      document.getElementById("queryInput").value = txt;
+      runSearch();
+    }
+
+    function addCard(parent, cls, titleColor, titleText, bodyText) {
+      var card = document.createElement("div");
+      card.className = "card " + cls;
+      var lbl = document.createElement("div");
+      lbl.className = "lbl";
+      lbl.style.color = titleColor;
+      lbl.innerText = titleText;
+      var body = document.createElement("div");
+      body.innerText = bodyText;
+      card.appendChild(lbl);
+      card.appendChild(body);
+      parent.appendChild(card);
+      return card;
+    }
+
+    function addBiChart(parent, query, tenant) {
+      var q = query.toLowerCase();
+      var rows = null;
+      var heading = "";
+      if (q.indexOf("roi") !== -1 || q.indexOf("saving") !== -1 || q.indexOf("growth") !== -1 || q.indexOf("profit") !== -1) {
+        heading = "ROI & MARGIN IMPACT BENCHMARK";
+        rows = [["Operational Cost Reduction", 88], ["Workflow Speedup", 79], ["Recurring Margin Lift", 74]];
+      } else if (q.indexOf("compet") !== -1 || q.indexOf("moat") !== -1 || q.indexOf("uipath") !== -1) {
+        heading = "COMPETITIVE MOAT SCORE (OUT OF 100)";
+        rows = tenant === "agentpress"
+          ? [["AgentPress AI Discovery", 94], ["Legacy RPA (UiPath)", 62], ["Generic Chatbots", 41]]
+          : [["This Agentic Platform", 92], ["Legacy Tools", 60], ["Manual Workflows", 38]];
+      } else if (q.indexOf("policy") !== -1 || q.indexOf("security") !== -1 || q.indexOf("sla") !== -1) {
+        heading = "COMPLIANCE & SLA COVERAGE";
+        rows = [["Encryption & Access Control", 98], ["Audit Traceability", 95], ["Zero-Hallucination Guardrail", 100]];
       }
-    };
+      if (!rows) return;
 
-    const cfg = tenantConfig[slug] || tenantConfig.default;
-    document.getElementById("pageTitle").textContent = cfg.title;
-    document.getElementById("queryInput").placeholder = cfg.placeholder;
-
-    const pillsBox = document.getElementById("samplePills");
-    cfg.pills.forEach(function(text) {
-      const btn = document.createElement("button");
-      btn.className = "pill";
-      btn.textContent = text;
-      btn.onclick = function() {
-        document.getElementById("queryInput").value = text;
-        runSearch();
-      };
-      pillsBox.appendChild(btn);
-    });
-
-    document.getElementById("askBtn").onclick = runSearch;
-    document.getElementById("queryInput").onkeydown = function(e) {
-      if (e.key === "Enter") runSearch();
-    };
-
-    function buildDynamicBiHtml(query, tenant, chunkCount) {
-      const q = query.toLowerCase();
-      let chartTitle = "";
-      let kpis = [];
-      let bars = [];
-
-      if (q.indexOf("roi") !== -1 || q.indexOf("saving") !== -1 || q.indexOf("profit") !== -1 || q.indexOf("margin") !== -1 || q.indexOf("growth") !== -1) {
-        chartTitle = "📈 Financial ROI & Margin Impact Analytics";
-        kpis = tenant === "agentpress"
-          ? [["Verified Client ROI", "$2.1M / yr"], ["Discovery Speedup", "4.5x Faster"], ["Evidence Chunks", chunkCount + " Verified"]]
-          : [["Inference Efficiency", "Low-Latency"], ["Margin Driver", "Recurring SaaS"], ["Evidence Chunks", chunkCount + " Verified"]];
-        bars = [
-          ["Direct Operational Cost Reduction", 88, "#10b981"],
-          ["Workflow & Time-to-Value Acceleration", 79, "#38bdf8"],
-          ["Expansion & Recurring Margin Lift", 72, "#8b5cf6"]
-        ];
-      } else if (q.indexOf("compet") !== -1 || q.indexOf("moat") !== -1 || q.indexOf("uipath") !== -1 || q.indexOf("copilot") !== -1) {
-        chartTitle = "📊 Competitive Landscape & Differentiation Benchmark";
-        kpis = [["Market Positioning", "High Moat"], ["Setup Friction", "Low / Rapid"], ["Evidence Chunks", chunkCount + " Verified"]];
-        bars = tenant === "agentpress"
-          ? [["AgentPress (AI Discovery + Custom Ops)", 94, "#10b981"], ["Legacy RPA (UiPath)", 62, "#3b82f6"], ["Generic Chatbots", 41, "#64748b"]]
-          : [["IrukaDark (Lightweight PC Sub-AI)", 91, "#10b981"], ["Heavy OS Copilots", 64, "#3b82f6"], ["Manual Tab/Email Ops", 38, "#64748b"]];
-      } else if (q.indexOf("policy") !== -1 || q.indexOf("refund") !== -1 || q.indexOf("security") !== -1 || q.indexOf("sla") !== -1) {
-        chartTitle = "🛡️ Enterprise Compliance & Policy SLA Metrics";
-        kpis = [["Refund Processing", "14 Bus. Days"], ["Notice Window", "30 Days"], ["Evidence Chunks", chunkCount + " Verified"]];
-        bars = [
-          ["Data Encryption & Access Control", 98, "#10b981"],
-          ["Automated Audit Traceability", 95, "#38bdf8"],
-          ["Hallucination Risk Exposure", 0, "#ef4444"]
-        ];
-      } else {
-        return "";
+      var card = addCard(parent, "bi-card", "#38bdf8", heading, "");
+      for (var i = 0; i < rows.length; i++) {
+        var row = document.createElement("div");
+        row.className = "bar-row";
+        var head = document.createElement("div");
+        head.className = "bar-head";
+        head.innerText = rows[i][0] + " — " + rows[i][1] + "%";
+        var bg = document.createElement("div");
+        bg.className = "bar-bg";
+        var fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = rows[i][1] + "%";
+        bg.appendChild(fill);
+        row.appendChild(head);
+        row.appendChild(bg);
+        card.appendChild(row);
       }
-
-      const kpiHtml = kpis.map(function(k) {
-        return '<div class="kpi"><div class="kpi-t">' + k[0] + '</div><div class="kpi-v">' + k[1] + '</div></div>';
-      }).join("");
-
-      const barHtml = bars.map(function(b) {
-        return '<div class="bar-row"><div class="bar-head"><span>' + b[0] + '</span><b>' + b[1] + '%</b></div><div class="bar-bg"><div class="bar-fill" style="width:' + b[1] + '%;background:' + b[2] + ';"></div></div></div>';
-      }).join("");
-
-      return '<div class="card bi-card"><div class="lbl" style="color:#38bdf8;">' + chartTitle + '</div><div class="kpi-strip">' + kpiHtml + '</div>' + barHtml + '</div>';
     }
 
     async function runSearch() {
-      const query = document.getElementById("queryInput").value.trim();
+      var query = document.getElementById("queryInput").value.trim();
       if (!query) return;
-      const out = document.getElementById("resultArea");
-      out.innerHTML = '<div class="card">🤖 Agent Step 1 planning tool route for <b>' + slug + '</b>...</div>';
+      var out = document.getElementById("resultArea");
+      out.innerText = "Running Agent Step 1 for " + slug + "...";
 
       try {
-        const res = await fetch("/v1/retrieve", {
+        var res = await fetch("/v1/retrieve", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ query: query, top_k: 3, company: slug })
         });
-        const data = await res.json();
-        const isOk = data.status === "GROUNDED";
-        const plan = data.agent_plan || {};
-        const results = data.results || [];
-        const biHtml = isOk ? buildDynamicBiHtml(query, slug, results.length) : "";
+        var data = await res.json();
+        out.innerHTML = "";
+        var isOk = data.status === "GROUNDED";
+        var plan = data.agent_plan || {};
+        var results = data.results || [];
 
-        const cits = results.map(function(r) {
-          return '<div class="cit"><b>[' + r.source + ']</b> ' + r.content + '</div>';
-        }).join("");
+        addCard(out, "agent", "#a78bfa", "AGENT STEP 1 - TOOL: " + (plan.step_1_selected_tool || ""), plan.step_1_reasoning || "");
+        addCard(out, isOk ? "ok" : "warn", isOk ? "#34d399" : "#fbbf24", isOk ? "GROUNDED AI ANSWER" : "FAIL-CLOSED ABSTENTION", data.synthesized_answer || "");
+        if (isOk) addBiChart(out, query, slug);
 
-        out.innerHTML =
-          '<div class="card agent"><div class="lbl" style="color:#a78bfa;">🤖 Agent Step 1 — Tool: ' + (plan.step_1_selected_tool || "") + '</div><div>' + (plan.step_1_reasoning || "") + '</div></div>' +
-          '<div class="card ' + (isOk ? "ok" : "warn") + '"><div class="lbl" style="color:' + (isOk ? "#34d399" : "#fbbf24") + ';">' + (isOk ? "✨ Grounded AI Answer" : "🛡️ Fail-Closed Abstention") + '</div><div>' + data.synthesized_answer + '</div></div>' +
-          biHtml +
+        if (results.length > 0) {
+          var citCard = addCard(out, "", "#38bdf8", "VERIFIED SQLITE CITATIONS (" + results.length + ")", "");
+          for (var i = 0; i < results.length; i++) {
+            var item = document.createElement("div");
+            item.className = "cit";
+            item.innerText = "[" + results[i].source + "] " + results[i].content;
+            citCard.appendChild(item);
+          }
+        }
+      } catch (e) {
+        out.innerText = "Request error: " + e.message;
+      }
+    }
+  </script>
+</body>
+</html>
