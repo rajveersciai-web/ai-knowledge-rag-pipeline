@@ -17,7 +17,7 @@ client = TestClient(app)
 def test_health_endpoint():
     res = client.get("/health")
     assert res.status_code == 200
-    assert res.json().get("status") == "ok"
+    assert res.json().get("status") == "healthy"
 
 
 def test_grounded_retrieval_with_citations():
