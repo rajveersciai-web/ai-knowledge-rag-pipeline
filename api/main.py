@@ -9,6 +9,8 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Multi-Tenant Agentic RAG & Gemini Synthesis API", version="2.0.0")
+from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 DB_PATH = "knowledge_base.db"
 STOP_WORDS = {"what", "does", "do", "is", "are", "the", "a", "an", "for", "to", "in", "of", "and", "how", "can", "my", "our"}
 
