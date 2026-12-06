@@ -147,6 +147,22 @@ def retrieve_top_chunks(question: str, top_k: int = 2, company: str = "default")
         })
 
     q_tokens = tokenize(question)
+    ql = question.lower()
+
+    # Pain-point intent expansion for conceptual queries like "company is bleeding" -> "labor savings, invoice collection, cost reduction"
+    if any(w in ql for w in ["bleeding", "labor", "invoice", "capital", "cash", "cost", "saving"]):
+        expansion_terms = ["labor", "savings", "invoice", "collection", "cost", "reduction", "capital", "cash"]
+        for et in expansion_terms:
+            if et not in q_tokens:
+                q_tokens.append(et)
+
+    # Overview / general intent expansion so broad questions like "What solutions are offered?" match tenant chunks
+    if any(w in ql for w in ["overview", "solutions", "services", "capabilities", "policy", "policies", "what", "offered"]):
+        expansion_terms = ["policy", "standards", "limits", "guide", "overview", "solutions", "services", "refund", "security", "api"]
+        for et in expansion_terms:
+            if et not in q_tokens:
+                q_tokens.append(et)
+
     query_emb = get_embedding(question)
 
     scored_results = []
@@ -181,13 +197,17 @@ def retrieve_top_chunks(question: str, top_k: int = 2, company: str = "default")
         else:
             final_score = kw_score
 
-        # Conceptual query matching for queries like "company is bleeding" matching finance/invoice chunks
-        ql = question.lower()
-        if any(w in ql for w in ["bleeding", "labor", "invoice", "capital", "cash"]):
-            if any(w in full_content.lower() for w in ["labor", "invoice", "collection", "cash", "capital", "savings"]):
+        # Conceptual query matching & intent boost for queries like "company is bleeding" matching finance/invoice chunks
+        if any(w in ql for w in ["bleeding", "labor", "invoice", "capital", "cash", "cost", "saving"]):
+            if any(w in full_content.lower() for w in ["labor", "invoice", "collection", "cash", "capital", "savings", "cost"]):
                 final_score = max(final_score, 0.88 if query_emb is not None else 0.95)
 
-        if final_score > 0.0 or query_emb is None:
+        # Overview / general intent boost
+        if any(w in ql for w in ["overview", "solutions", "services", "capabilities", "policy", "policies", "what", "offered"]):
+            final_score = max(final_score, 0.40 if query_emb is not None else 0.50)
+
+        # Minimum match threshold of 0.25 so short conceptual queries do not over-abstain
+        if final_score >= 0.25:
             scored_results.append((final_score, cdata["row"]))
 
     scored_results.sort(key=lambda x: x[0], reverse=True)
