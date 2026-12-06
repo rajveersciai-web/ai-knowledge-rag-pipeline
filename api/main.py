@@ -64,11 +64,11 @@ def synthesize_with_gemini(query: str, chunks: List[Dict[str, Any]], tool_name: 
         f"User Question: {query}"
     )
 
-    models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"]
+    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
     payload = {"contents": [{"parts": [{"text": prompt}]}]}
 
     for model_name in models:
-        url = f"https://googleapis.com{model_name}:generateContent?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
         try:
             resp = httpx.post(url, json=payload, timeout=12.0)
             if resp.status_code == 200:
@@ -77,8 +77,10 @@ def synthesize_with_gemini(query: str, chunks: List[Dict[str, Any]], tool_name: 
                 if candidates:
                     text = candidates[0]["content"]["parts"][0]["text"].strip()
                     return (text, model_name)
-        except Exception:
-            continue
+            else:
+                print(f"[LLM Synthesis Warning] Model {model_name} returned status {resp.status_code}: {resp.text}")
+        except Exception as e:
+            print(f"[LLM Synthesis Exception] Error calling model {model_name}: {e}")
 
     return ("Live LLM temporarily busy — displaying verified SQLite citations below.", "fallback_citations")
 
