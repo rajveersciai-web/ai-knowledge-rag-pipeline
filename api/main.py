@@ -64,7 +64,7 @@ def synthesize_with_gemini(query: str, chunks: List[Dict[str, Any]], tool_name: 
         f"User Question: {query}"
     )
 
-    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
     payload = {"contents": [{"parts": [{"text": prompt}]}]}
 
     for model_name in models:
