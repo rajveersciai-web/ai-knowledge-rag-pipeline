@@ -14,6 +14,8 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 DB_PATH = "knowledge_base.db"
 STOP_WORDS = {"what", "does", "do", "is", "are", "the", "a", "an", "for", "to", "in", "of", "and", "how", "can", "my", "our"}
 
+from step2_semantic_retrieval import retrieve_top_chunks
+
 
 class QueryRequest(BaseModel):
     query: str = Field(..., min_length=2, max_length=500)
@@ -41,39 +43,6 @@ def plan_agent_tool(query: str) -> Tuple[str, str]:
         "tool_targeted_doc_search",
         "Detected specific fact lookup; routing to multi-keyword precision SQLite search tool."
     )
-
-
-def execute_sqlite_tool(
-    conn: sqlite3.Connection,
-    tool_name: str,
-    tenant: str,
-    query: str,
-    top_k: int,
-    target_table: str,
-    text_col: str,
-    src_col: str,
-    has_company: bool
-) -> List[sqlite3.Row]:
-    tokens = [t for t in re.findall(r"[a-zA-Z0-9]+", query.lower()) if len(t) >= 3 and t not in STOP_WORDS]
-    if not tokens:
-        tokens = [query.strip().lower()]
-
-    if tool_name == "tool_list_overview":
-        if has_company:
-            sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} WHERE company = ? LIMIT ?;"
-            return conn.execute(sql, (tenant, top_k)).fetchall()
-        sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} LIMIT ?;"
-        return conn.execute(sql, (top_k,)).fetchall()
-
-    like_clauses = " OR ".join([f"(LOWER({text_col}) LIKE ? OR LOWER({src_col}) LIKE ?)" for _ in tokens])
-    like_params = [item for tok in tokens for item in (f"%{tok}%", f"%{tok}%")]
-    if has_company:
-        sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} WHERE company = ? AND ({like_clauses}) LIMIT ?;"
-        return conn.execute(sql, [tenant] + like_params + [top_k]).fetchall()
-    sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} WHERE ({like_clauses}) LIMIT ?;"
-    return conn.execute(sql, like_params + [top_k]).fetchall()
-    sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} WHERE ({like_clauses}) LIMIT ?;"
-    return conn.execute(sql, like_params + [top_k]).fetchall()
 
 
 def synthesize_with_gemini(query: str, chunks: List[Dict[str, Any]], tool_name: str) -> Tuple[str, str]:
@@ -149,20 +118,15 @@ def retrieve_knowledge(payload: QueryRequest):
 
     results: List[Dict[str, Any]] = []
     if os.path.exists(DB_PATH):
-        with sqlite3.connect(DB_PATH) as conn:
-            conn.row_factory = sqlite3.Row
-            tables = [r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table';").fetchall()]
-            if tables:
-                target_table = "document_chunks" if "document_chunks" in tables else tables[0]
-                cols = [r["name"] for r in conn.execute(f"PRAGMA table_info({target_table});").fetchall()]
-                text_col = "chunk_text" if "chunk_text" in cols else ("content" if "content" in cols else cols[-1])
-                src_col = "doc_title" if "doc_title" in cols else ("title" if "title" in cols else "'Verified Doc'")
-                has_company = "company" in cols
-
-                rows = execute_sqlite_tool(
-                    conn, selected_tool, tenant, payload.query, payload.top_k, target_table, text_col, src_col, has_company
-                )
-                results = [{"chunk_id": r["id"], "source": r["src"], "content": r["txt"]} for r in rows]
+        top_matches = retrieve_top_chunks(payload.query, top_k=payload.top_k, company=tenant)
+        results = [
+            {
+                "chunk_id": row[0],
+                "source": row[1],
+                "content": row[4]
+            }
+            for score, row in top_matches
+        ]
 
     audit_trace = {
         "policy": "zero_hallucination_abstain_on_empty",
