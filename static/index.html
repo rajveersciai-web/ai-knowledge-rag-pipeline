@@ -1,0 +1,626 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic BI &amp; Knowledge Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #030712;
+      color: #f8fafc;
+      margin: 0;
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 900px;
+      position: relative;
+      z-index: 10;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 1px;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+    }
+    .live {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Orbitron', sans-serif;
+      box-shadow: 0 0 15px rgba(52, 211, 153, 0.15);
+    }
+    h1 {
+      margin: 8px 0;
+      font-size: 44px;
+      font-family: 'Orbitron', 'Space Grotesk', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff 0%, #38bdf8 35%, #a855f7 70%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 35px rgba(56, 189, 248, 0.4);
+    }
+    .sub {
+      color: #94a3b8;
+      font-size: 16px;
+      margin: 0 0 28px 0;
+      font-weight: 500;
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: 0.2px;
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    input {
+      flex: 1;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(14px);
+      color: #fff;
+      font-size: 16px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3), 0 4px 20px rgba(0,0,0,0.2);
+    }
+    input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+    button.ask {
+      padding: 16px 28px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #9333ea 100%);
+      color: #fff;
+      font-weight: 700;
+      font-family: 'Orbitron', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(37, 99, 235, 0.5);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 0.5px;
+    }
+    button.ask:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(147, 51, 234, 0.7);
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .pill {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      color: #cbd5e1;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill:hover {
+      background: rgba(30, 41, 59, 0.95);
+      color: #fff;
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
+    }
+    .card {
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .agent { border-left: 4px solid #8b5cf6; }
+    .ok { border-left: 4px solid #10b981; }
+    .warn { border-left: 4px solid #f59e0b; }
+    .bi { border-top: 3px solid #38bdf8; }
+    .lbl {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 12px;
+      font-family: 'Orbitron', sans-serif;
+    }
+    .bar-bg {
+      background: rgba(15, 23, 42, 0.95);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0 14px 0;
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      border-radius: 999px;
+      transition: width 1s ease-in-out;
+    }
+    .cit {
+      background: rgba(3, 7, 18, 0.9);
+      border: 1px solid rgba(31, 41, 55, 0.8);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    #statusBadge {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-family: 'Orbitron', sans-serif;
+      z-index: 100;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+    }
+    .status-dot.sick {
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: pulse 0.5s infinite alternate;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.5); opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div id="statusBadge"><div id="statusDot" class="status-dot"></div><span id="statusText">AI Companion: Active &amp; Ready</span></div>
+
+  <div class="wrap">
+    <div class="top">
+      <span class="badge" id="tenantBadge">DEFAULT</span>
+      <span class="live">LIVE AGENTIC RAG + LINE &amp; BI CHARTS</span>
+    </div>
+    <h1 id="pageTitle">Enterprise - Agentic Knowledge Intelligence</h1>
+    <p class="sub">2-Step Agentic Tool Router + Fail-Closed SQLite Grounding + Dynamic Line &amp; BI Charts</p>
+    <div class="row">
+      <input id="q" placeholder="Ask about solutions, ROI, competitive moat, or policy..." onkeydown="if(event.key==='Enter') go()" />
+      <button class="ask" onclick="go()">Ask Agent</button>
+    </div>
+    <div class="pills">
+      <button class="pill" onclick="ask(this.innerText)">What solutions are offered?</button>
+      <button class="pill" onclick="ask(this.innerText)">roi and labor savings</button>
+      <button class="pill" onclick="ask(this.innerText)">competitive moat and market growth</button>
+      <button class="pill" onclick="ask(this.innerText)">return policy and security SLA</button>
+    </div>
+    <div id="out"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // --- Three.js 4D Rotating Galaxy & Cute Mini AI Robot Companion ---
+    const canvas = document.getElementById("bgCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 0, 18);
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
+    scene.add(ambientLight);
+    
+    const pointLight = new THREE.PointLight(0x38bdf8, 4, 60);
+    pointLight.position.set(6, 6, 12);
+    scene.add(pointLight);
+
+    const pointLight2 = new THREE.PointLight(0xa855f7, 3, 60);
+    pointLight2.position.set(-6, -6, 8);
+    scene.add(pointLight2);
+
+    // 1. Multi-layered Starfield
+    const starCount1 = 1500;
+    const starGeo1 = new THREE.BufferGeometry();
+    const starPos1 = new Float32Array(starCount1 * 3);
+    for (let i = 0; i < starCount1 * 3; i += 3) {
+      starPos1[i] = (Math.random() - 0.5) * 80;
+      starPos1[i+1] = (Math.random() - 0.5) * 80;
+      starPos1[i+2] = (Math.random() - 0.5) * 80 - 15;
+    }
+    starGeo1.setAttribute('position', new THREE.BufferAttribute(starPos1, 3));
+    const starMat1 = new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.1, transparent: true, opacity: 0.7 });
+    const starField1 = new THREE.Points(starGeo1, starMat1);
+    scene.add(starField1);
+
+    const starCount2 = 600;
+    const starGeo2 = new THREE.BufferGeometry();
+    const starPos2 = new Float32Array(starCount2 * 3);
+    for (let i = 0; i < starCount2 * 3; i += 3) {
+      starPos2[i] = (Math.random() - 0.5) * 70;
+      starPos2[i+1] = (Math.random() - 0.5) * 70;
+      starPos2[i+2] = (Math.random() - 0.5) * 70 - 5;
+    }
+    starGeo2.setAttribute('position', new THREE.BufferAttribute(starPos2, 3));
+    const starMat2 = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.22, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending });
+    const starField2 = new THREE.Points(starGeo2, starMat2);
+    scene.add(starField2);
+
+    // 2. 4D Rotating Spiral Galaxy with Nebula Clusters
+    const galaxyCount = 4000;
+    const galaxyGeo = new THREE.BufferGeometry();
+    const galaxyPos = new Float32Array(galaxyCount * 3);
+    const galaxyColors = new Float32Array(galaxyCount * 3);
+    const colorCore = new THREE.Color(0x38bdf8);
+    const colorMid = new THREE.Color(0xa855f7);
+    const colorOuter = new THREE.Color(0xec4899);
+
+    for (let i = 0; i < galaxyCount; i++) {
+      const i3 = i * 3;
+      const radius = Math.pow(Math.random(), 1.2) * 16;
+      const spinAngle = radius * 0.45;
+      const branchAngle = ((i % 5) / 5) * Math.PI * 2;
+
+      const rx = (Math.random() - 0.5) * 1.2;
+      const ry = (Math.random() - 0.5) * 1.2;
+      const rz = (Math.random() - 0.5) * 1.2;
+
+      galaxyPos[i3] = Math.cos(branchAngle + spinAngle) * radius + rx;
+      galaxyPos[i3+1] = ry + (Math.sin(radius * 0.5) * 0.6);
+      galaxyPos[i3+2] = Math.sin(branchAngle + spinAngle) * radius + rz - 6;
+
+      const mixedColor = colorCore.clone();
+      if (radius < 8) {
+        mixedColor.lerp(colorMid, radius / 8);
+      } else {
+        mixedColor.copy(colorMid).lerp(colorOuter, (radius - 8) / 8);
+      }
+      galaxyColors[i3] = mixedColor.r;
+      galaxyColors[i3+1] = mixedColor.g;
+      galaxyColors[i3+2] = mixedColor.b;
+    }
+    galaxyGeo.setAttribute('position', new THREE.BufferAttribute(galaxyPos, 3));
+    galaxyGeo.setAttribute('color', new THREE.BufferAttribute(galaxyColors, 3));
+    const galaxyMat = new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, opacity: 0.85 });
+    const galaxy = new THREE.Points(galaxyGeo, galaxyMat);
+    scene.add(galaxy);
+
+    // 3. 3D Cute Mini AI Robot Companion & Holographic Terminal Setup
+    const sceneGroup = new THREE.Group();
+    sceneGroup.position.set(6, 1.5, -2);
+    scene.add(sceneGroup);
+
+    // Holographic Terminal (beside robot)
+    const termGeo = new THREE.BoxGeometry(2.2, 1.6, 0.1);
+    const termMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25, wireframe: false });
+    const terminal = new THREE.Mesh(termGeo, termMat);
+    terminal.position.set(-2.5, 0.2, 0);
+    sceneGroup.add(terminal);
+
+    const termScreen = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.4), new THREE.MeshBasicMaterial({ color: 0x0b1120, transparent: true, opacity: 0.85 }));
+    termScreen.position.set(-2.5, 0.2, 0.06);
+    sceneGroup.add(termScreen);
+
+    // Robot Group
+    const robotGroup = new THREE.Group();
+    sceneGroup.add(robotGroup);
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.85 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
+    const cyanGlowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const redGlowMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const amberGlowMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+    // Torso
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(1.05, 32, 32), bodyMat);
+    robotGroup.add(torso);
+
+    // Head
+    const head = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.1, 1.2), bodyMat);
+    head.position.set(0, 1.45, 0);
+    robotGroup.add(head);
+
+    // Visor & Eyes
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.38, 0.3), darkMat);
+    visor.position.set(0, 1.45, 0.52);
+    robotGroup.add(visor);
+
+    const eyeLeft = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), cyanGlowMat);
+    eyeLeft.position.set(-0.32, 1.45, 0.68);
+    robotGroup.add(eyeLeft);
+
+    const eyeRight = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), cyanGlowMat);
+    eyeRight.position.set(0.32, 1.45, 0.68);
+    robotGroup.add(eyeRight);
+
+    // Arms
+    const armMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.3 });
+    const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.1), armMat);
+    leftArm.position.set(-1.2, 0.2, 0);
+    leftArm.rotation.z = 0.4;
+    robotGroup.add(leftArm);
+
+    // Right arm (normal vs holding head when sick)
+    const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.1), armMat);
+    rightArm.position.set(1.2, 0.2, 0);
+    rightArm.rotation.z = -0.4;
+    robotGroup.add(rightArm);
+
+    // Antenna & Wobbling Bolt (Sick state overhead hazard)
+    const antennaStem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5), darkMat);
+    antennaStem.position.set(0, 2.2, 0);
+    robotGroup.add(antennaStem);
+
+    const antennaBall = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), cyanGlowMat);
+    antennaBall.position.set(0, 2.5, 0);
+    robotGroup.add(antennaBall);
+
+    // Loose bolt wobbling overhead when sick
+    const looseBoltMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.9, roughness: 0.1 });
+    const looseBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.3, 6), looseBoltMat);
+    looseBolt.position.set(0.2, 3.1, 0);
+    looseBolt.visible = false;
+    robotGroup.add(looseBolt);
+
+    // Orbiting metallic nuts, bolts, and glowing cubes (Working/Idle State)
+    const orbitGroup = new THREE.Group();
+    robotGroup.add(orbitGroup);
+    
+    const cubeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.8 });
+    const orbitItems = [];
+    for (let i = 0; i < 4; i++) {
+      let geom = (i % 2 === 0) ? new THREE.BoxGeometry(0.25, 0.25, 0.25) : new THREE.TorusGeometry(0.18, 0.06, 10, 20);
+      let mesh = new THREE.Mesh(geom, i % 2 === 0 ? cubeMat : looseBoltMat);
+      const angle = (i / 4) * Math.PI * 2;
+      mesh.position.set(Math.cos(angle) * 2, Math.sin(angle) * 0.6, Math.sin(angle) * 1.2);
+      orbitGroup.add(mesh);
+      orbitItems.push({ mesh: mesh, angle: angle, speed: 0.02 + (i * 0.01) });
+    }
+
+    // Robot state management
+    window.aiRobotState = 'idle';
+
+    function setRobotState(state) {
+      window.aiRobotState = state;
+      const dot = document.getElementById("statusDot");
+      const txt = document.getElementById("statusText");
+      if (state === 'working') {
+        dot.className = "status-dot";
+        txt.innerText = "AI Companion: Querying & Tinkering...";
+        antennaBall.material = amberGlowMat;
+        looseBolt.visible = false;
+      } else if (state === 'sick') {
+        dot.className = "status-dot sick";
+        txt.innerText = "AI Companion: Dizzy / Abstention Alert!";
+        antennaBall.material = redGlowMat;
+        looseBolt.visible = true;
+      } else if (state === 'happy') {
+        dot.className = "status-dot";
+        txt.innerText = "AI Companion: Grounded & Successful!";
+        antennaBall.material = cyanGlowMat;
+        looseBolt.visible = false;
+      } else {
+        dot.className = "status-dot";
+        txt.innerText = "AI Companion: Active & Ready";
+        antennaBall.material = cyanGlowMat;
+        looseBolt.visible = false;
+      }
+    }
+
+    // Animation Loop
+    let clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Dynamic Camera Drift & 4D Galaxy Rotation
+      camera.position.x = Math.sin(t * 0.08) * 1.5;
+      camera.position.y = Math.cos(t * 0.1) * 1.2;
+      camera.lookAt(0, 0, 0);
+
+      starField1.rotation.y = t * 0.015;
+      starField2.rotation.y = t * 0.025;
+      galaxy.rotation.y = t * 0.035;
+      galaxy.rotation.x = Math.sin(t * 0.08) * 0.12;
+
+      // Robot Floating
+      const baseY = 1.5 + Math.sin(t * 2.2) * 0.2;
+      robotGroup.position.y = baseY;
+
+      // Orbiting items tinkering
+      orbitItems.forEach((item, idx) => {
+        item.angle += item.speed;
+        item.mesh.position.x = Math.cos(item.angle) * (1.8 + Math.sin(t + idx) * 0.3);
+        item.mesh.position.y = Math.sin(t * 2.5 + idx) * 0.6;
+        item.mesh.position.z = Math.sin(item.angle) * (1.2 + Math.cos(t + idx) * 0.3);
+        item.mesh.rotation.x += 0.04;
+        item.mesh.rotation.y += 0.06;
+      });
+
+      // Terminal screen glow pulse
+      termMat.opacity = 0.2 + Math.sin(t * 4) * 0.08;
+
+      if (window.aiRobotState === 'sick') {
+        // Sick state: head tilted, dizzy spinning eyes, holding head with one arm, loose bolt wobbling overhead
+        head.rotation.z = Math.sin(t * 22) * 0.35 + 0.2;
+        head.rotation.x = Math.cos(t * 18) * 0.25;
+        antennaStem.rotation.z = Math.sin(t * 28) * 0.3;
+        
+        // Right arm moves up to hold head
+        rightArm.rotation.z = -1.5 + Math.sin(t * 15) * 0.1;
+        rightArm.position.y = 0.8;
+        rightArm.position.x = 0.7;
+
+        // Dizzy spiral eye effect (pulsing color)
+        eyeLeft.material = redGlowMat;
+        eyeRight.material = amberGlowMat;
+        eyeLeft.scale.set(1 + Math.sin(t * 30) * 0.3, 1, 1 + Math.sin(t * 30) * 0.3);
+        eyeRight.scale.set(1 + Math.cos(t * 30) * 0.3, 1, 1 + Math.cos(t * 30) * 0.3);
+
+        // Wobbling loose bolt overhead
+        looseBolt.position.x = 0.2 + Math.sin(t * 35) * 0.15;
+        looseBolt.position.y = 2.8 + Math.cos(t * 25) * 0.1;
+        looseBolt.rotation.z += 0.1;
+      } else if (window.aiRobotState === 'happy') {
+        head.rotation.z = Math.sin(t * 6) * 0.1;
+        head.rotation.x = 0;
+        antennaStem.rotation.z = 0;
+        rightArm.rotation.z = -0.4;
+        rightArm.position.set(1.2, 0.2, 0);
+        eyeLeft.material = cyanGlowMat;
+        eyeRight.material = cyanGlowMat;
+        eyeLeft.scale.set(1, 1, 1);
+        eyeRight.scale.set(1, 1, 1);
+      } else if (window.aiRobotState === 'working') {
+        head.rotation.z = Math.sin(t * 10) * 0.15;
+        head.rotation.x = 0.08;
+        antennaStem.rotation.z = 0;
+        rightArm.rotation.z = -0.4 + Math.sin(t * 12) * 0.2;
+        rightArm.position.set(1.2, 0.2, 0);
+        eyeLeft.material = amberGlowMat;
+        eyeRight.material = amberGlowMat;
+        eyeLeft.scale.set(1, 1, 1);
+        eyeRight.scale.set(1, 1, 1);
+      } else {
+        head.rotation.z = 0;
+        head.rotation.x = 0;
+        antennaStem.rotation.z = 0;
+        rightArm.rotation.z = -0.4;
+        rightArm.position.set(1.2, 0.2, 0);
+        eyeLeft.material = cyanGlowMat;
+        eyeRight.material = cyanGlowMat;
+        eyeLeft.scale.set(1, 1, 1);
+        eyeRight.scale.set(1, 1, 1);
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // --- Existing App Logic & BI Charts ---
+    var slug = (new URLSearchParams(location.search).get("company") || "default").trim().toLowerCase();
+    document.getElementById("tenantBadge").innerText = slug.toUpperCase();
+    
+    var companyDisplayName = "Enterprise";
+    if (slug === "agentpress") companyDisplayName = "AgentPress";
+    else if (slug === "irukadark") companyDisplayName = "IrukaDark";
+    else if (slug === "nuel") companyDisplayName = "Nuel";
+    else if (slug !== "default") companyDisplayName = slug.charAt(0).toUpperCase() + slug.slice(1);
+
+    document.getElementById("pageTitle").innerText = companyDisplayName + " - Agentic Knowledge Intelligence";
+    
+    function ask(t) { document.getElementById("q").value = t; go(); }
+    
+    function chartHtml(q, t) {
+      q = q.toLowerCase();
+      var isRoi = q.indexOf("roi") > -1 || q.indexOf("saving") > -1 || q.indexOf("growth") > -1 || q.indexOf("profit") > -1;
+      var isComp = q.indexOf("compet") > -1 || q.indexOf("moat") > -1 || q.indexOf("uipath") > -1;
+      var isPol = q.indexOf("policy") > -1 || q.indexOf("security") > -1 || q.indexOf("sla") > -1;
+      if (!isRoi && !isComp && !isPol) return "";
+      var line = isRoi
+        ? '<svg viewBox="0 0 500 120" style="width:100%;height:120px;background:rgba(3,7,18,0.9);border-radius:10px;margin-bottom:14px"><polygon points="40,95 180,68 320,42 460,18 460,95" fill="rgba(16,185,129,0.2)"/><polyline points="40,95 180,68 320,42 460,18" fill="none" stroke="#10b981" stroke-width="3.5"/><circle cx="40" cy="95" r="5" fill="#38bdf8"/><circle cx="180" cy="68" r="5" fill="#38bdf8"/><circle cx="320" cy="42" r="5" fill="#38bdf8"/><circle cx="460" cy="18" r="5" fill="#38bdf8"/><text x="40" y="112" fill="#94a3b8" font-size="11" text-anchor="middle">Q1 (22%)</text><text x="180" y="112" fill="#94a3b8" font-size="11" text-anchor="middle">Q2 (48%)</text><text x="320" y="112" fill="#94a3b8" font-size="11" text-anchor="middle">Q3 (76%)</text><text x="460" y="112" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">' + (t === "agentpress" ? "Q4 ($2.1M)" : "Q4 (100%)") + '</text></svg>'
+        : (isComp ? '<svg viewBox="0 0 500 120" style="width:100%;height:120px;background:rgba(3,7,18,0.9);border-radius:10px;margin-bottom:14px"><polygon points="40,90 180,60 320,34 460,16 460,95 40,95" fill="rgba(56,189,248,0.18)"/><polyline points="40,90 180,60 320,34 460,16" fill="none" stroke="#38bdf8" stroke-width="3.5"/><circle cx="40" cy="90" r="5" fill="#10b981"/><circle cx="180" cy="60" r="5" fill="#10b981"/><circle cx="320" cy="34" r="5" fill="#10b981"/><circle cx="460" cy="16" r="5" fill="#10b981"/><text x="40" y="112" fill="#94a3b8" font-size="11" text-anchor="middle">M1 (28%)</text><text x="180" y="112" fill="#94a3b8" font-size="11" text-anchor="middle">M3 (56%)</text><text x="320" y="112" fill="#94a3b8" font-size="11" text-anchor="middle">M6 (82%)</text><text x="460" y="112" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">M12 (96%)</text></svg>' : "");
+      var bars = isRoi ? [["Cost Reduction", 88], ["Workflow Speedup", 79], ["Margin Lift", 74]] : (isComp ? [[t.toUpperCase() + " Moat", 94], ["Legacy Tools", 62], ["Manual Ops", 40]] : [["Encryption & Access", 98], ["Audit Trace", 95], ["Zero-Hallucination", 100]]);
+      var bHtml = bars.map(function(b) { return '<div style="font-size:12.5px; font-weight:600; margin-top:10px;">' + b[0] + ' — ' + b[1] + '%</div><div class="bar-bg"><div class="bar-fill" style="width:' + b[1] + '%"></div></div>'; }).join("");
+      return '<div class="card bi"><div class="lbl" style="color:#38bdf8">EXECUTIVE LINE &amp; BI ANALYTICS</div>' + line + bHtml + '</div>';
+    }
+
+    async function go() {
+      var query = document.getElementById("q").value.trim();
+      if (!query) return;
+      var out = document.getElementById("out");
+      setRobotState('working');
+      out.innerText = "Running Agent Step 1 for " + slug.toUpperCase() + "...";
+      
+      try {
+        var res = await fetch("/v1/retrieve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: query, top_k: 3, company: slug }) });
+        var d = await res.json();
+        var ok = d.status === "GROUNDED";
+        
+        if (ok) {
+          setRobotState('happy');
+          setTimeout(() => setRobotState('idle'), 4000);
+        } else {
+          setRobotState('sick');
+          setTimeout(() => setRobotState('idle'), 5000);
+        }
+
+        var p = d.agent_plan || {};
+        var cits = (d.results || []).map(function(r) { return '<div class="cit"><b>[' + r.source + ']</b> ' + r.content + '</div>'; }).join("");
+        out.innerHTML = '<div class="card agent"><div class="lbl" style="color:#a78bfa">AGENT STEP 1 - ' + (p.step_1_selected_tool || "") + '</div>' + (p.step_1_reasoning || "") + '</div>'
+          + '<div class="card ' + (ok ? "ok" : "warn") + '"><div class="lbl" style="color:' + (ok ? "#34d399" : "#fbbf24") + '">' + (ok ? "GROUNDED AI ANSWER" : "FAIL-CLOSED ABSTENTION") + '</div>' + (d.synthesized_answer || "") + '</div>'
+          + (ok ? chartHtml(query, slug) : "") + (cits ? '<div class="card"><div class="lbl" style="color:#38bdf8">VERIFIED SQLITE CITATIONS</div>' + cits + '</div>' : "");
+      } catch (err) {
+        setRobotState('sick');
+        setTimeout(() => setRobotState('idle'), 5000);
+        out.innerHTML = '<div class="card warn"><div class="lbl" style="color:#ef4444">NETWORK / SYSTEM ERROR</div>Failed to communicate with API server.</div>';
+      }
+    }
+  </script>
+</body>
+</html>

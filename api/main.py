@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import httpx
 from fastapi import Body, FastAPI
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 app = FastAPI(title="Multi-Tenant Agentic RAG & Gemini Synthesis API", version="2.0.0")
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,11 +14,51 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 DB_PATH = "knowledge_base.db"
 STOP_WORDS = {"what", "does", "do", "is", "are", "the", "a", "an", "for", "to", "in", "of", "and", "how", "can", "my", "our"}
 
+from step2_semantic_retrieval import retrieve_top_chunks, get_last_cache_metrics
+
 
 class QueryRequest(BaseModel):
     query: str = Field(..., min_length=2, max_length=500)
     top_k: int = Field(default=3, ge=1, le=10)
     company: str = Field(default="default", min_length=1, max_length=60)
+    tenant_id: Optional[str] = Field(default=None)
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_tenant_or_company(cls, values: Any) -> Any:
+        if isinstance(values, dict):
+            if not values.get("company") and values.get("tenant_id"):
+                values["company"] = values["tenant_id"]
+            if not values.get("tenant_id") and values.get("company"):
+                values["tenant_id"] = values["company"]
+            if not values.get("company") and not values.get("tenant_id"):
+                values["company"] = "default"
+                values["tenant_id"] = "default"
+        return values
+
+
+class ChunkResult(BaseModel):
+    chunk_id: int
+    source: str
+    content: str
+    relevance_score: float
+
+
+class QueryResponse(BaseModel):
+    query: str
+    status: str
+    company: str
+    model_used: Optional[str] = None
+    agent_plan: Optional[Dict[str, Any]] = None
+    synthesized_answer: str
+    results: List[ChunkResult]
+    confidence_score: float
+    semantic_score: float
+    query_rewritten: bool = Field(False, description="Indicates whether 1-step self-correcting query rewrite retry was triggered")
+    rewritten_query: Optional[str] = Field(None, description="The rewritten domain keyword query if self-correction occurred")
+    cache_hit: bool = Field(False, description="Indicates whether embedding RAM cache hit occurred")
+    tokens_saved_estimate: int = Field(0, description="Estimated token cost savings from RAM vector cache")
+    audit_trace: dict
 
 
 def utc_now() -> str:
@@ -43,39 +83,6 @@ def plan_agent_tool(query: str) -> Tuple[str, str]:
     )
 
 
-def execute_sqlite_tool(
-    conn: sqlite3.Connection,
-    tool_name: str,
-    tenant: str,
-    query: str,
-    top_k: int,
-    target_table: str,
-    text_col: str,
-    src_col: str,
-    has_company: bool
-) -> List[sqlite3.Row]:
-    tokens = [t for t in re.findall(r"[a-zA-Z0-9]+", query.lower()) if len(t) >= 3 and t not in STOP_WORDS]
-    if not tokens:
-        tokens = [query.strip().lower()]
-
-    if tool_name == "tool_list_overview":
-        if has_company:
-            sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} WHERE company = ? LIMIT ?;"
-            return conn.execute(sql, (tenant, top_k)).fetchall()
-        sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} LIMIT ?;"
-        return conn.execute(sql, (top_k,)).fetchall()
-
-    like_clauses = " OR ".join([f"(LOWER({text_col}) LIKE ? OR LOWER({src_col}) LIKE ?)" for _ in tokens])
-    like_params = [item for tok in tokens for item in (f"%{tok}%", f"%{tok}%")]
-    if has_company:
-        sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} WHERE company = ? AND ({like_clauses}) LIMIT ?;"
-        return conn.execute(sql, [tenant] + like_params + [top_k]).fetchall()
-    sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} WHERE ({like_clauses}) LIMIT ?;"
-    return conn.execute(sql, like_params + [top_k]).fetchall()
-    sql = f"SELECT rowid AS id, {src_col} AS src, {text_col} AS txt FROM {target_table} WHERE ({like_clauses}) LIMIT ?;"
-    return conn.execute(sql, like_params + [top_k]).fetchall()
-
-
 def synthesize_with_gemini(query: str, chunks: List[Dict[str, Any]], tool_name: str) -> Tuple[str, str]:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -95,11 +102,11 @@ def synthesize_with_gemini(query: str, chunks: List[Dict[str, Any]], tool_name: 
         f"User Question: {query}"
     )
 
-    models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"]
+    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
     payload = {"contents": [{"parts": [{"text": prompt}]}]}
 
     for model_name in models:
-        url = f"https://googleapis.com{model_name}:generateContent?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
         try:
             resp = httpx.post(url, json=payload, timeout=12.0)
             if resp.status_code == 200:
@@ -108,8 +115,10 @@ def synthesize_with_gemini(query: str, chunks: List[Dict[str, Any]], tool_name: 
                 if candidates:
                     text = candidates[0]["content"]["parts"][0]["text"].strip()
                     return (text, model_name)
-        except Exception:
-            continue
+            else:
+                print(f"[LLM Synthesis Warning] Model {model_name} returned status {resp.status_code}: {resp.text}")
+        except Exception as e:
+            print(f"[LLM Synthesis Exception] Error calling model {model_name}: {e}")
 
     return ("Live LLM temporarily busy — displaying verified SQLite citations below.", "fallback_citations")
 
@@ -142,62 +151,156 @@ def quality_gate(payload: Optional[Dict[str, Any]] = Body(default=None)):
     }
 
 
-@app.post("/v1/retrieve")
+@app.post("/v1/retrieve", response_model=QueryResponse)
 def retrieve_knowledge(payload: QueryRequest):
-    tenant = payload.company.strip().lower() or "default"
-    selected_tool, plan_reason = plan_agent_tool(payload.query)
+    tenant = (payload.company or payload.tenant_id or "default").strip().lower()
+    query = payload.query.strip()
+    selected_tool, plan_reason = plan_agent_tool(query)
+
+    FAIL_CLOSED_THRESHOLD = 0.25
+    total_cache_hits = 0
+    total_cache_misses = 0
 
     results: List[Dict[str, Any]] = []
-    if os.path.exists(DB_PATH):
-        with sqlite3.connect(DB_PATH) as conn:
-            conn.row_factory = sqlite3.Row
-            tables = [r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table';").fetchall()]
-            if tables:
-                target_table = "document_chunks" if "document_chunks" in tables else tables[0]
-                cols = [r["name"] for r in conn.execute(f"PRAGMA table_info({target_table});").fetchall()]
-                text_col = "chunk_text" if "chunk_text" in cols else ("content" if "content" in cols else cols[-1])
-                src_col = "doc_title" if "doc_title" in cols else ("title" if "title" in cols else "'Verified Doc'")
-                has_company = "company" in cols
+    top_score = 0.0
 
-                rows = execute_sqlite_tool(
-                    conn, selected_tool, tenant, payload.query, payload.top_k, target_table, text_col, src_col, has_company
+    if os.path.exists(DB_PATH):
+        top_matches = retrieve_top_chunks(query, top_k=payload.top_k, company=tenant)
+        c_hits, c_misses = get_last_cache_metrics()
+        total_cache_hits += c_hits
+        total_cache_misses += c_misses
+
+        if top_matches:
+            top_score = top_matches[0][0]
+            results = [
+                {
+                    "chunk_id": row[0],
+                    "source": row[1],
+                    "content": row[4],
+                    "relevance_score": round(score, 4)
+                }
+                for score, row in top_matches
+            ]
+
+    query_rewritten = False
+    rewritten_query = None
+
+    # 1-step self-correcting query rewrite retry loop triggered when confidence is low (0.0 < score < 0.25)
+    if top_score > 0.0 and top_score < FAIL_CLOSED_THRESHOLD:
+        query_rewritten = True
+        api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        try:
+            if api_key:
+                from google import genai
+                client = genai.Client(api_key=api_key)
+                prompt = f"Rewrite the following vague or indirect user query into concise domain keywords and technical search terms for company/tenant '{tenant}': '{query}'. Output ONLY the rewritten search keywords."
+                response = client.models.generate_content(
+                    model="gemini-3.5-flash-lite",
+                    contents=prompt
                 )
-                results = [{"chunk_id": r["id"], "source": r["src"], "content": r["txt"]} for r in rows]
+                if response and response.text:
+                    rewritten_query = response.text.strip().replace('"', '')
+        except Exception as e:
+            print(f"[Query Rewrite Warning] Gemini rewrite failed: {e}")
+
+        if not rewritten_query:
+            # Deterministic keyword normalizer fallback
+            domain_keywords_map = {
+                "nuel": "supply chain inventory logistics economic data wage spike raw material short supply",
+                "agentpress": "ROI workflow automation mid-market labor savings invoice collection",
+                "irukadark": "desktop AI assistant browser tab organization productivity micro-task",
+                "default": "Enterprise refund cancellation SOC2 encryption API rate limit"
+            }
+            base_keywords = domain_keywords_map.get(tenant, "enterprise workflow automation telemetry")
+            rewritten_query = f"{query} {base_keywords}"
+
+        if os.path.exists(DB_PATH):
+            top_matches = retrieve_top_chunks(rewritten_query, top_k=payload.top_k, company=tenant)
+            rc_hits, rc_misses = get_last_cache_metrics()
+            total_cache_hits += rc_hits
+            total_cache_misses += rc_misses
+
+            if top_matches:
+                top_score = top_matches[0][0]
+                results = [
+                    {
+                        "chunk_id": row[0],
+                        "source": row[1],
+                        "content": row[4],
+                        "relevance_score": round(score, 4)
+                    }
+                    for score, row in top_matches
+                ]
+            else:
+                results = []
+                top_score = 0.0
+
+    cache_hit = total_cache_hits > 0
+    tokens_saved_estimate = total_cache_hits * 150
+
+    confidence_score = round(top_score, 3)
+    semantic_score = confidence_score
 
     audit_trace = {
         "policy": "zero_hallucination_abstain_on_empty",
         "company": tenant,
         "selected_tool": selected_tool,
         "reasoning": plan_reason,
+        "query_rewritten": query_rewritten,
+        "rewritten_query": rewritten_query,
+        "cache_hits": total_cache_hits,
+        "cache_misses": total_cache_misses,
+        "cache_hit": cache_hit,
+        "tokens_saved_estimate": tokens_saved_estimate,
         "rows_matched": len(results),
+        "confidence_score": confidence_score,
         "timestamp_utc": utc_now()
     }
 
-    if not results:
-        return {
-            "status": "ABSTAIN_NO_EVIDENCE",
-            "company": tenant,
-            "agent_plan": {
+    if not results or top_score < FAIL_CLOSED_THRESHOLD:
+        abstain_msg = f"No verified records found for '{tenant}' matching your query (score {confidence_score} < 0.25 threshold). Abstained to prevent hallucination."
+        return QueryResponse(
+            query=query,
+            status="ABSTAIN_NO_EVIDENCE",
+            company=tenant,
+            model_used="none",
+            agent_plan={
                 "step_1_selected_tool": selected_tool,
                 "step_1_reasoning": plan_reason,
-                "step_2_action": "Fail-closed abstention triggered (0 matching rows; 0 LLM tokens spent)."
+                "step_2_action": "Fail-closed abstention triggered (insufficient confidence score)."
             },
-            "synthesized_answer": f"No verified records found for '{tenant}' matching your query. Abstained to prevent hallucination.",
-            "results": [],
-            "audit_trace": audit_trace
-        }
+            synthesized_answer=abstain_msg,
+            results=[],
+            confidence_score=confidence_score,
+            semantic_score=semantic_score,
+            query_rewritten=query_rewritten,
+            rewritten_query=rewritten_query,
+            cache_hit=cache_hit,
+            tokens_saved_estimate=tokens_saved_estimate,
+            audit_trace=audit_trace
+        )
 
-    synthesized_answer, model_used = synthesize_with_gemini(payload.query, results, selected_tool)
-    return {
-        "status": "GROUNDED",
-        "company": tenant,
-        "model_used": model_used,
-        "agent_plan": {
+    synthesized_answer, model_used = synthesize_with_gemini(rewritten_query if query_rewritten and rewritten_query else query, results, selected_tool)
+    chunk_results = [ChunkResult(**r) for r in results]
+
+    return QueryResponse(
+        query=query,
+        status="GROUNDED",
+        company=tenant,
+        model_used=model_used,
+        agent_plan={
             "step_1_selected_tool": selected_tool,
             "step_1_reasoning": plan_reason,
             "step_2_action": f"Retrieved {len(results)} verified chunk(s) and synthesized grounded response."
         },
-        "synthesized_answer": synthesized_answer,
-        "results": results,
-        "audit_trace": audit_trace
-    }
+        synthesized_answer=synthesized_answer,
+        results=chunk_results,
+        confidence_score=confidence_score,
+        semantic_score=semantic_score,
+        query_rewritten=query_rewritten,
+        rewritten_query=rewritten_query,
+        cache_hit=cache_hit,
+        tokens_saved_estimate=tokens_saved_estimate,
+        audit_trace=audit_trace
+    )
+
