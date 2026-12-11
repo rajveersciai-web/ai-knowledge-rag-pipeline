@@ -60,6 +60,23 @@ class QueryResponse(BaseModel):
     tokens_saved_estimate: int = Field(0, description="Estimated token cost savings from RAM vector cache")
     audit_trace: dict
 
+    @model_validator(mode="before")
+    @classmethod
+    def strict_json_output_enforcement(cls, values: Any) -> Any:
+        if isinstance(values, dict):
+            status = values.get("status")
+            confidence = values.get("confidence_score", 0.0)
+            results = values.get("results", [])
+            if (confidence < 0.25 or not results) and status == "GROUNDED":
+                values["status"] = "insufficient_evidence"
+                values["synthesized_answer"] = f"Fail-closed refusal: insufficient evidence (confidence {confidence:.3f} < 0.25)."
+                values["results"] = []
+            elif status in ["ABSTAIN_NO_EVIDENCE", "abstain_no_evidence"]:
+                values["status"] = "insufficient_evidence"
+            elif status not in ["GROUNDED", "insufficient_evidence"]:
+                values["status"] = "insufficient_evidence"
+        return values
+
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()

@@ -40,8 +40,27 @@ def test_fail_closed_abstention_on_unknown_query():
     res = client.post("/v1/retrieve", json={"query": "xyzzy_unknown_mars_colony_999", "top_k": 3, "company": "default"})
     data = res.json()
     assert res.status_code == 200
-    assert data["status"] == "ABSTAIN_NO_EVIDENCE"
+    assert data["status"] == "insufficient_evidence"
     assert data["results"] == []
+
+
+def test_strict_pydantic_json_output_enforcement_and_retry_validation():
+    from api.main import QueryResponse
+    # Test model validator enforcement of insufficient_evidence on low confidence / invalid status
+    payload = {
+        "query": "test query",
+        "status": "GROUNDED",
+        "company": "default",
+        "synthesized_answer": "test",
+        "results": [],
+        "confidence_score": 0.10,
+        "semantic_score": 0.10,
+        "audit_trace": {}
+    }
+    validated = QueryResponse(**payload)
+    assert validated.status == "insufficient_evidence"
+    assert validated.results == []
+
 
 
 def test_semantic_cosine_similarity_ranking(monkeypatch):
